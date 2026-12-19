@@ -2,9 +2,13 @@ import SwiftUI
 
 /// A labeled slider with an editable value field. Right-click resets it to
 /// its default; hovering shows what it does.
+///
+/// `value` is made here, in this view's body, not where the slider is declared:
+/// SwiftUI reads a binding as it's made, and a view that made every slider's
+/// binding (the inspector) would be redrawn whenever any of their settings changed.
 struct ParameterSlider: View {
     let title: String
-    @Binding var value: Double
+    let value: () -> Binding<Double>
     let range: ClosedRange<Double>
     var step: Double? = nil
     let defaultValue: Double
@@ -18,7 +22,21 @@ struct ParameterSlider: View {
         return max(0, Int((-log10(step)).rounded(.up)))
     }
 
+    init(title: String, value: @autoclosure @escaping () -> Binding<Double>, range: ClosedRange<Double>, step: Double? = nil,
+         defaultValue: Double, unit: String? = nil, key: String? = nil, help: String) {
+        self.title = title
+        self.value = value
+        self.range = range
+        self.step = step
+        self.defaultValue = defaultValue
+        self.unit = unit
+        self.key = key
+        self.help = help
+    }
+
     var body: some View {
+        let value = value()
+        let clamped = clamped(value)
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
                 Text(title)
@@ -39,43 +57,43 @@ struct ParameterSlider: View {
                 Slider(value: clamped, in: range, step: step)
                     .labelsHidden()
                     .accessibilityLabel(title)
-                    .accessibilityValue(accessibilityValue)
+                    .accessibilityValue(accessibilityValue(value.wrappedValue))
                     .controlSize(.small)
             } else {
                 Slider(value: clamped, in: range)
                     .labelsHidden()
                     .accessibilityLabel(title)
-                    .accessibilityValue(accessibilityValue)
+                    .accessibilityValue(accessibilityValue(value.wrappedValue))
                     .controlSize(.small)
             }
         }
         .help(key.map { "\(help)\n\($0)" } ?? help)
         .contextMenu {
             Button("Reset to Default (\(defaultValue.formatted(.number.precision(.fractionLength(fractionDigits)))))") {
-                value = defaultValue
+                value.wrappedValue = defaultValue
             }
-            .disabled(value == defaultValue)
+            .disabled(value.wrappedValue == defaultValue)
         }
     }
 
-    private var accessibilityValue: String {
+    private func accessibilityValue(_ value: Double) -> String {
         let number = value.formatted(.number.precision(.fractionLength(fractionDigits)))
         return unit.map { "\(number) \($0)" } ?? number
     }
 
     /// Typed values outside the slider's range are pulled back into it.
-    private var clamped: Binding<Double> {
-        Binding(get: { value }, set: { value = min(max($0, range.lowerBound), range.upperBound) })
+    private func clamped(_ value: Binding<Double>) -> Binding<Double> {
+        Binding(get: { value.wrappedValue }, set: { value.wrappedValue = min(max($0, range.lowerBound), range.upperBound) })
     }
 }
 
 extension ParameterSlider {
     /// A slider over an integer value.
-    init(title: String, value: Binding<Int>, range: ClosedRange<Int>, defaultValue: Int, unit: String? = nil,
+    init(title: String, value: @autoclosure @escaping () -> Binding<Int>, range: ClosedRange<Int>, defaultValue: Int, unit: String? = nil,
          key: String? = nil, help: String) {
         self.init(
             title: title,
-            value: Binding(get: { Double(value.wrappedValue) }, set: { value.wrappedValue = Int($0.rounded()) }),
+            value: Binding(get: { Double(value().wrappedValue) }, set: { value().wrappedValue = Int($0.rounded()) }),
             range: Double(range.lowerBound)...Double(range.upperBound),
             step: 1, defaultValue: Double(defaultValue), unit: unit, key: key, help: help)
     }

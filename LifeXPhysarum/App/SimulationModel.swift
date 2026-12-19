@@ -121,15 +121,10 @@ struct Notice: Identifiable {
 final class SimulationModel {
     // MARK: Interface state
 
-    var settings = AppSettings() {
-        didSet {
-            if settings.palette != oldValue.palette || settings.colorCount != oldValue.colorCount {
-                life?.setColors(lifeColors)
-            }
-            compositor.relief = settings.reliefSettings
-        }
-    }
-    var params = PhysarumParams()
+    // Settings are observed a field at a time (see FieldTracked), so a slider's
+    // change redraws that slider, not the whole inspector. Never reassigned: set `.value`.
+    var settings: FieldTracked<AppSettings>
+    var params = FieldTracked(PhysarumParams())
     var tool: Tool = .paint {
         didSet {
             quarterTurns = 0
@@ -145,20 +140,12 @@ final class SimulationModel {
     var notice: Notice?
     private(set) var source = SeedSource.life
     private(set) var isStartingCamera = false
-    var cameraSettings = CameraSettings() {
-        didSet {
-            if source == .camera, cameraSettings.deviceID != oldValue.deviceID { Task { await startCamera() } }
-        }
-    }
+    var cameraSettings = FieldTracked(CameraSettings())
     private(set) var cameraDevices: [CameraDevice] = []
     /// The camera in use while the source is the camera.
     private(set) var activeCamera: CameraDevice?
     private(set) var isStartingAudio = false
-    var audioSettings = AudioSettings() {
-        didSet {
-            if source == .audio, audioSettings.inputID != oldValue.inputID { Task { await startAudio() } }
-        }
-    }
+    var audioSettings = FieldTracked(AudioSettings())
     private(set) var audioInputs: [AudioInput] = []
     /// The input in use while the source is audio.
     private(set) var activeAudioInput: AudioInput?
@@ -220,7 +207,22 @@ final class SimulationModel {
         compositor.setHeight(sim.heightField, fieldWidth: fieldSize, fieldHeight: fieldSize)
         compositor.relief = initial.reliefSettings
         scheduler = SpawnScheduler(maxQueued: initial.poolSize)
-        settings = initial
+        settings = FieldTracked(initial)
+        settings.didChange = { [weak self] old, new in
+            guard let self else { return }
+            if new.palette != old.palette || new.colorCount != old.colorCount {
+                life?.setColors(lifeColors)
+            }
+            compositor.relief = new.reliefSettings
+        }
+        cameraSettings.didChange = { [weak self] old, new in
+            guard let self, source == .camera, new.deviceID != old.deviceID else { return }
+            Task { await self.startCamera() }
+        }
+        audioSettings.didChange = { [weak self] old, new in
+            guard let self, source == .audio, new.inputID != old.inputID else { return }
+            Task { await self.startAudio() }
+        }
         life = LifeRunner(size: initial.lifeSize, seed: params.rngSeed, colors: lifeColors) { [weak self] update in
             self?.apply(update)
         }
@@ -339,7 +341,7 @@ final class SimulationModel {
 
     private func physStep() {
         scheduler.mode = settings.spawnMode
-        sim.params = params
+        sim.params = params.value
         sim.heightGain = settings.heightGain
         sim.heightDecay = settings.heightDecay
         let spawns = scheduler.takeForStep(limit: sim.maxSpawnsPerStep)
@@ -486,15 +488,15 @@ final class SimulationModel {
     }
 
     func resetPhysarumParameters() {
-        let seed = params.rngSeed
-        params = PhysarumParams()
-        params.rngSeed = seed
+        var reset = PhysarumParams()
+        reset.rngSeed = params.rngSeed
+        params.value = reset
     }
 
     // MARK: Settings files
 
     func settingsFileData() throws -> Data {
-        try SettingsFile.serialize(settings, params)
+        try SettingsFile.serialize(settings.value, params.value)
     }
 
     /// Applies a settings file. Board and pool size go through setLifeSize and
@@ -502,16 +504,16 @@ final class SimulationModel {
     func loadSettings(from data: Data, name: String) {
         do {
             let loaded = try SettingsFile.parse(data, poolSizes: poolSizes)
-            let newSettings = loaded.applied(to: settings)
-            let newParams = loaded.applied(to: params)
+            let newSettings = loaded.applied(to: settings.value)
+            let newParams = loaded.applied(to: params.value)
             var plain = newSettings
             plain.lifeSize = settings.lifeSize
             plain.poolSize = settings.poolSize
-            settings = plain
+            settings.value = plain
             if newSettings.lifeSize != settings.lifeSize { setLifeSize(newSettings.lifeSize) }
             if newSettings.poolSize != settings.poolSize { setPoolSize(newSettings.poolSize) }
             let seedChanged = newParams.rngSeed != params.rngSeed
-            params = newParams
+            params.value = newParams
             if seedChanged { reseed(newParams.rngSeed) }
             if !loaded.warnings.isEmpty {
                 notice = Notice(title: "Loaded “\(name)” with problems", message: loaded.warnings.joined(separator: "\n"))
@@ -700,11 +702,11 @@ final class SimulationModel {
         }
         if let data = defaults.data(forKey: Self.cameraSettingsKey),
            let saved = try? JSONDecoder().decode(CameraSettings.self, from: data) {
-            cameraSettings = saved
+            cameraSettings.value = saved
         }
         if let data = defaults.data(forKey: Self.audioSettingsKey),
            let saved = try? JSONDecoder().decode(AudioSettings.self, from: data) {
-            audioSettings = saved
+            audioSettings.value = saved
         }
         nonisolated(unsafe) let defaults = defaults // UserDefaults is thread-safe
         terminationObserver = NotificationCenter.default.addObserver(
@@ -716,8 +718,8 @@ final class SimulationModel {
 
     func saveSettings(to defaults: UserDefaults) {
         if let data = try? settingsFileData() { defaults.set(data, forKey: Self.savedSettingsKey) }
-        if let data = try? JSONEncoder().encode(cameraSettings) { defaults.set(data, forKey: Self.cameraSettingsKey) }
-        if let data = try? JSONEncoder().encode(audioSettings) { defaults.set(data, forKey: Self.audioSettingsKey) }
+        if let data = try? JSONEncoder().encode(cameraSettings.value) { defaults.set(data, forKey: Self.cameraSettingsKey) }
+        if let data = try? JSONEncoder().encode(audioSettings.value) { defaults.set(data, forKey: Self.audioSettingsKey) }
     }
 
     // MARK: Export
