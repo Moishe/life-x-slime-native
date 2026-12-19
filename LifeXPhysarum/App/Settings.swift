@@ -11,7 +11,7 @@ func cellSize(forLifeSize lifeSize: Int) -> Int {
 
 /// Everything in the inspector except the Physarum parameters.
 struct AppSettings: Equatable {
-    var playing = true
+    var playing = false
     var lifeHz = 7.5
     var randomDensity = 0.2
     var actorsPerBirth = 129

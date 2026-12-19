@@ -6,6 +6,7 @@ struct LifeXPhysarumApp: App {
     @State private var model: SimulationModel? = {
         guard !LifeXPhysarumApp.isTesting, let model = SimulationModel() else { return nil }
         model.persistSettings(in: .standard)
+        model.prepareLaunch()
         return model
     }()
 

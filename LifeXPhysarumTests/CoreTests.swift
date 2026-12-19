@@ -201,7 +201,7 @@ private extension Double {
         #expect(lifeSizes == [64, 128, 256, 512, 1024])
         #expect(lifeSizes.map { cellSize(forLifeSize: $0) } == [32, 16, 8, 4, 2])
         let s = AppSettings()
-        #expect(s.playing)
+        #expect(!s.playing)
         #expect(s.lifeHz == 7.5 && s.randomDensity == 0.2 && s.actorsPerBirth == 129)
         #expect(s.spawnMode == .trickle && s.lifeOpacity == 0.05 && s.physarumOpacity == 1)
         #expect(s.poolSize == 1_048_576 && s.lifeSize == 64)

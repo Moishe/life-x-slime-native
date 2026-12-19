@@ -420,6 +420,15 @@ final class SimulationModel {
         settings.playing.toggle()
     }
 
+    /// Sets the board every launch starts with: an R-pentomino in the middle,
+    /// waiting for Play. Call it once the last session's board size is restored.
+    func prepareLaunch() {
+        guard let pattern = Pattern.named("rPentomino") else { return }
+        let size = settings.lifeSize
+        // A pattern is placed by its top-left corner.
+        editWorld { $0.place(pattern, x: (size - pattern.width) / 2, y: (size - pattern.height) / 2, quarterTurns: 0) }
+    }
+
     /// Changes the Life board (on Life's queue, after any tick in progress).
     func editWorld(_ edit: @escaping @Sendable (LifeWorld) -> Void) {
         life.edit(edit)

@@ -1,0 +1,75 @@
+import Foundation
+import Testing
+@testable import LifeXPhysarum
+
+@Suite(.serialized) struct LaunchTests {
+    /// The bounding box of `cells`: its size, and twice its center (so halves stay whole).
+    func box(_ cells: [Cell]) throws -> (width: Int, height: Int, doubledCenter: Cell) {
+        let minX = try #require(cells.map(\.x).min()), maxX = try #require(cells.map(\.x).max())
+        let minY = try #require(cells.map(\.y).min()), maxY = try #require(cells.map(\.y).max())
+        return (maxX - minX + 1, maxY - minY + 1, Cell(x: minX + maxX + 1, y: minY + maxY + 1))
+    }
+
+    /// Runs the frame loop for up to `seconds`, stopping early once actors are alive. Returns whether any were.
+    func runUntilActorsLive(_ model: SimulationModel, seconds: Double) async throws -> Bool {
+        let deadline = Date().addingTimeInterval(seconds)
+        while Date() < deadline {
+            model.advance(dtMs: 150)
+            try await Task.sleep(for: .milliseconds(20))
+            if model.readouts.alive > 0 { return true }
+        }
+        return false
+    }
+
+    @Test func launchStampsAnRPentominoInTheMiddlePaused() throws {
+        let model = try #require(SimulationModel())
+        #expect(model.liveCells().isEmpty)
+        model.prepareLaunch()
+        let cells = model.liveCells()
+        #expect(cells.count == 5)
+        let box = try box(cells)
+        #expect(box.width == 3 && box.height == 3)
+        let size = model.settings.lifeSize
+        #expect(abs(box.doubledCenter.x - size) <= 2 && abs(box.doubledCenter.y - size) <= 2)
+        #expect(Set(cells.map { Cell(x: $0.x - cells[0].x, y: $0.y - cells[0].y) })
+            == Set(Pattern.named("rPentomino")!.cells.map { Cell(x: $0.x - 1, y: $0.y) }))
+        #expect(model.settings.playing == false)
+    }
+
+    @Test func launchStampsAtTheRestoredBoardSize() throws {
+        let model = try #require(SimulationModel())
+        model.setLifeSize(256)
+        model.prepareLaunch()
+        let cells = model.liveCells()
+        #expect(cells.count == 5)
+        let box = try box(cells)
+        #expect(box.width == 3 && box.height == 3)
+        #expect(abs(box.doubledCenter.x - 256) <= 2 && abs(box.doubledCenter.y - 256) <= 2)
+        #expect(cells.allSatisfy { $0.x > 100 && $0.y > 100 })
+    }
+
+    @Test func pressingPlayAfterLaunchReleasesActors() async throws {
+        let model = try #require(SimulationModel())
+        model.prepareLaunch()
+        #expect(try await !runUntilActorsLive(model, seconds: 0.5))
+        #expect(model.liveCells().count == 5) // paused: still the first generation
+        model.togglePlaying()
+        #expect(model.settings.playing)
+        #expect(try await runUntilActorsLive(model, seconds: 5))
+    }
+
+    @Test func aDebugScriptCanPressPlayAndSetThePool() async throws {
+        let model = try #require(SimulationModel())
+        var wait = 3.0
+        await DebugSnapshot.perform("play", on: model, wait: &wait)
+        #expect(model.settings.playing)
+        let pool = try #require(model.poolSizes.first)
+        await DebugSnapshot.perform("pool=\(pool)", on: model, wait: &wait)
+        #expect(model.settings.poolSize == pool)
+        await DebugSnapshot.perform("pool=3", on: model, wait: &wait) // not a pool size
+        #expect(model.settings.poolSize == pool)
+        #expect(wait == 3)
+        await DebugSnapshot.perform("wait=7", on: model, wait: &wait)
+        #expect(wait == 7)
+    }
+}
