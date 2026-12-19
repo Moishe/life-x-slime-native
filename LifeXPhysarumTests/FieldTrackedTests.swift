@@ -100,6 +100,21 @@ struct FieldTrackedTests {
         #expect(!made.fired)
     }
 
+    /// Whichever tab the Style panel shows, dragging one of its sliders must not redraw the tab.
+    @Test func theStylePanelDoesNotObserveSliderFields() throws {
+        let model = try #require(SimulationModel())
+        let open = Binding.constant(true)
+        let made = Probe {
+            _ = WorldTab(model: model, worldOpen: open, fadeOpen: open).body
+            _ = ColonyTab(model: model, sensingOpen: open, movementOpen: open, depositOpen: open, lifecycleOpen: open).body
+            _ = LookTab(model: model, layersOpen: open, paletteOpen: open, reliefOpen: open).body
+        }
+        model.params.lookDistance = 21
+        model.params.fadeDecrement = 0.02
+        model.settings.relief = 0.5
+        #expect(!made.fired)
+    }
+
     @Test func changingThePaletteStillRecolorsLifeAndReliefStillReachesTheCompositor() throws {
         let model = try #require(SimulationModel())
         model.settings.relief = 0.5

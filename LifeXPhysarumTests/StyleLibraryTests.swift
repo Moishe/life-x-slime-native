@@ -182,6 +182,20 @@ import Testing
         #expect(model.notice == nil)
     }
 
+    @Test func savingUnderANameThatCannotBeUsedExplainsWhy() throws {
+        let directory = temporaryDirectory()
+        defer { remove(directory) }
+        let model = try model(in: directory)
+        model.saveStyleOrExplain(named: "  ")
+        #expect(model.notice?.title == "Choose another name")
+        #expect(model.notice?.message == StyleLibrary.Failure.invalidName.errorDescription)
+        #expect(model.styles.map(\.name) == ["Default"])
+        model.notice = nil
+        model.saveStyleOrExplain(named: "Mine")
+        #expect(model.notice == nil)
+        #expect(model.currentStyleName == "Mine")
+    }
+
     @Test func savingMakesTheStyleCurrent() throws {
         let directory = temporaryDirectory()
         defer { remove(directory) }

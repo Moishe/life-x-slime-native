@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The main window: the source on the left, the field in the middle, settings on the right.
+/// The main window: the source on the left, the field in the middle, the style on the right.
 struct ContentView: View {
     @Bindable var model: SimulationModel
     let context: MetalContext
@@ -14,11 +14,13 @@ struct ContentView: View {
         } detail: {
             FieldView(model: model, context: context)
                 .frame(minWidth: 360, minHeight: 360)
+                // Here, not in the Style panel, so the Style menu's Save Style works with the panel hidden.
+                .modifier(SaveStylePrompt(model: model))
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     StatusBar(model: model)
                 }
                 .inspector(isPresented: $showInspector) {
-                    InspectorView(model: model)
+                    StylePanel(model: model)
                         .inspectorColumnWidth(min: 260, ideal: 300, max: 420)
                 }
         }

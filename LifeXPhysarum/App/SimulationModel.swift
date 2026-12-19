@@ -606,6 +606,15 @@ final class SimulationModel {
         markStyleApplied(named: style.name)
     }
 
+    /// Saves as `saveStyle` does; a name that can't be used gives a notice saying why.
+    func saveStyleOrExplain(named name: String) {
+        do {
+            try saveStyle(named: name)
+        } catch {
+            notice = Notice(title: "Choose another name", message: error.localizedDescription)
+        }
+    }
+
     /// Records the values as they stand (so after any pool size fallback) as the current style's.
     private func markStyleApplied(named name: String) {
         currentStyleName = name
