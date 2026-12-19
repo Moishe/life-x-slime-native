@@ -133,11 +133,14 @@ The existing sidebar column becomes the Source panel.
 - Below it, only the active source's controls. The other sources'
   controls are not shown, so the "disabled unless the source is…" rules
   are met by not being on screen.
-  - **Life:** the tool and pattern list (today's `PatternSidebar`), then
-    Random Fill and Clear Board, Step, then Board Size, Tick Rate, Fill
-    Density.
+  - **Life:** Random Fill and Clear Board, Step, Board Size, Tick Rate
+    and Fill Density, then the tool and pattern list (today's
+    `PatternSidebar`). The controls sit above the patterns so the long
+    pattern list does not bury them. **(call)**
   - **Camera:** today's Camera section.
   - **Audio:** today's Audio section.
+  - Board Size also sets the camera's and sound's resolution, so Camera
+    and Audio show it too, labeled Grid Size. **(call)**
 - Under every source, a "Releasing Actors" group with Actors per Birth
   and Spawn Mode (today's Bridge section minus Actor Pool). These control
   how the source feeds the world: how many actors each lit cell releases,
@@ -236,11 +239,10 @@ stamped at the center of the Life board and the simulation is **paused**
 with Play in the toolbar. Pressing Play starts it. There is no separate
 first-launch path.
 
-- The last session's style, source settings and active source are
-  restored as today. With no saved session, the source is Life and the
-  Default style is applied.
-- If the restored source is Camera or Audio, the board is still stamped,
-  so it is there when the user switches back to Life. **(call)**
+- The last session's style and source settings are restored as today.
+  With no saved session, the Default style is applied.
+- The source at launch is always Life, as today: the active source is
+  not saved between sessions.
 - Paused is a change: today the app starts playing. **(call, taking
   "press play" literally)**
 - Saving and restoring the board and play state between sessions is a
