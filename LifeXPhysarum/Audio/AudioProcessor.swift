@@ -16,7 +16,7 @@ nonisolated struct AudioConfig: Sendable {
     /// Radial: the outermost radius, as a fraction of half the grid.
     var radiusScale = 1.0
     /// False when nothing shows the drawing (a render with the Life layer hidden):
-    /// its fading picture isn't kept, and updates carry no texels, only spawns and food.
+    /// its fading picture isn't kept, and updates carry no texels, only spawns.
     var drawsPicture = true
     /// Gain in decibels, applied after automatic gain if that's on.
     var gainDB: Float = 0
@@ -46,9 +46,8 @@ nonisolated struct AudioUpdate: Sendable {
     var sweep: (angle: Double, turnsPerSecond: Double)?
 }
 
-/// Turns windows of samples into actors and food, as CameraProcessor does for
-/// frames: every lit cell releases actors, and a cell that goes dark leaves
-/// food in its last color. Not thread-safe: the audio queue owns it.
+/// Turns windows of samples into actors, as CameraProcessor does for
+/// frames: every lit cell releases actors. Not thread-safe: the audio queue owns it.
 nonisolated final class AudioProcessor {
     /// How much of the last drawing's brightness each frame keeps, so movement leaves a short afterglow.
     static let afterglow: Float = 0.8
@@ -69,10 +68,6 @@ nonisolated final class AudioProcessor {
     private let tempoDetector = TempoDetector()
     private let rng: Rng
     private var size = 0
-    /// Last frame's lit cells (by index, y × size + x) and their colors.
-    private var lit: [Int: SIMD3<Float>] = [:]
-    /// `lit`'s indices, ascending.
-    private var litIndices: [Int] = []
     /// False once a frame went undrawn: `glow` no longer shows the drawing and is cleared before it's next used.
     private var glowIsCurrent = true
     private var glow: [Float] = []
@@ -115,8 +110,6 @@ nonisolated final class AudioProcessor {
         let size = config.gridSize, n = size * size
         if size != self.size {
             self.size = size
-            lit = [:]
-            litIndices = []
             glow = [Float](repeating: 0, count: n * 4)
             texelScratch = [Float](repeating: 0, count: n * 4)
             let c = Double(size) / 2
@@ -179,14 +172,9 @@ nonisolated final class AudioProcessor {
         let sweeping = config.style == .radial && turnsPerSecond > 0
         let swept = sweepTo - lastAngle
         let fade = sweeping ? Float(pow(Self.sweepFade, swept / .pi)) : Self.afterglow
-        var births: [SeedCell] = [], deaths: [SeedCell] = []
+        var births: [SeedCell] = []
         let nowLit = canvas.litIndices.sorted()
         for i in nowLit { births.append(SeedCell(x: i % size, y: i / size, color: canvas[index: i]!)) }
-        for i in litIndices where canvas[index: i] == nil {
-            deaths.append(SeedCell(x: i % size, y: i / size, color: lit[i]!))
-        }
-        lit = Dictionary(uniqueKeysWithValues: births.map { ($0.y * size + $0.x, $0.color) })
-        litIndices = nowLit
 
         var update = AudioUpdate(gridSize: size, texels: nil,
                                  litCells: births.count, inputLevel: inputLevel, tempo: tempo,

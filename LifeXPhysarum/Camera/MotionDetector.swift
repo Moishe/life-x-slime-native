@@ -24,17 +24,15 @@ nonisolated enum CameraTrigger: String, Codable, CaseIterable, Sendable {
     case edges
 }
 
-/// A frame's births and deaths, from a MotionDetector or an EdgeDetector.
+/// A frame's births, from a MotionDetector or an EdgeDetector.
 nonisolated struct MotionResult {
     /// Cells that are moving (or on an edge); each releases actors.
     var births: [SeedCell] = []
-    /// Cells that were moving (or on an edge) and have stopped; each leaves food.
-    var deaths: [SeedCell] = []
     var movingCells = 0
 }
 
 /// Finds where the camera image is changing, frame to frame: the camera's
-/// counterpart of Life's births and deaths. A cell is moving when its
+/// counterpart of Life's births. A cell is moving when its
 /// brightness changed by more than `threshold` (0–1) since the last frame.
 /// Its color is the scene's there: by default its hue at full saturation, since
 /// actors sense each other by hue and a camera's colors are mostly dull.
@@ -45,8 +43,6 @@ nonisolated final class MotionDetector {
     var palette: [SIMD3<Float>] = []
     private var size = 0
     private var luma: [Float] = []
-    // The color each moving cell was born in; nil where it isn't moving.
-    private var moving: [SIMD3<Float>?] = []
 
     init(threshold: Float) {
         self.threshold = threshold
@@ -57,7 +53,6 @@ nonisolated final class MotionDetector {
         guard frame.size == size else {
             size = frame.size
             luma = (0..<n).map { lumaOf(frame.rgba, $0) }
-            moving = Array(repeating: nil, count: n)
             return MotionResult()
         }
         var result = MotionResult()
@@ -68,10 +63,6 @@ nonisolated final class MotionDetector {
             if changed {
                 let color = cellColor(frame.rgba, i, colors, palette)
                 result.births.append(SeedCell(x: i % size, y: i / size, color: color))
-                moving[i] = color
-            } else if let color = moving[i] {
-                result.deaths.append(SeedCell(x: i % size, y: i / size, color: color))
-                moving[i] = nil
             }
         }
         result.movingCells = result.births.count
@@ -87,16 +78,12 @@ nonisolated final class MotionDetector {
 /// Finds edges in each camera image: cells where brightness changes sharply
 /// across them, by more than `threshold` (0–1, a Sobel gradient scaled so a
 /// black-to-white step is 1). Unlike motion, an edge is born again every frame
-/// it's there, so a still scene keeps spawning; it dies, leaving food in its last
-/// color, when it moves away or fades.
+/// it's there, so a still scene keeps spawning.
 nonisolated final class EdgeDetector {
     var threshold: Float
     var colors = CameraColors.vivid
     /// The colors `.palette` picks from.
     var palette: [SIMD3<Float>] = []
-    private var size = 0
-    // Each edge cell's color in the last frame; nil where there's no edge.
-    private var edges: [SIMD3<Float>?] = []
 
     init(threshold: Float) {
         self.threshold = threshold
@@ -104,10 +91,6 @@ nonisolated final class EdgeDetector {
 
     func process(_ frame: CameraFrame) -> MotionResult {
         let size = frame.size, n = size * size
-        if size != self.size {
-            self.size = size
-            edges = Array(repeating: nil, count: n)
-        }
         let luma = (0..<n).map { lumaOf(frame.rgba, $0) }
         // Samples clamp at the border, so the frame's own edges aren't edges.
         func l(_ x: Int, _ y: Int) -> Float { luma[min(max(y, 0), size - 1) * size + min(max(x, 0), size - 1)] }
@@ -120,20 +103,11 @@ nonisolated final class EdgeDetector {
                 if (gx * gx + gy * gy).squareRoot() / 4 > threshold {
                     let color = cellColor(frame.rgba, i, colors, palette)
                     result.births.append(SeedCell(x: x, y: y, color: color))
-                    edges[i] = color
-                } else if let color = edges[i] {
-                    result.deaths.append(SeedCell(x: x, y: y, color: color))
-                    edges[i] = nil
                 }
             }
         }
         result.movingCells = result.births.count
         return result
-    }
-
-    /// Forgets the last frame's edges, so none of them die.
-    func reset() {
-        size = 0
     }
 }
 

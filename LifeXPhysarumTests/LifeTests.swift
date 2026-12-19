@@ -47,7 +47,7 @@ func pattern(_ id: String) -> Pattern { Pattern.named(id)! }
     @Test func keepsABlockStable() {
         let e = engine(10, 10, [(4, 4), (5, 4), (4, 5), (5, 5)])
         let r = e.tick()
-        #expect(r.births.isEmpty && r.deaths.isEmpty)
+        #expect(r.births.isEmpty)
         #expect(e.population() == 4)
     }
 
@@ -55,7 +55,7 @@ func pattern(_ id: String) -> Pattern { Pattern.named(id)! }
         let e = engine(10, 10, [(3, 5), (4, 5), (5, 5)])
         let r1 = e.tick()
         #expect(e.liveCells() == cells([(4, 4), (4, 5), (4, 6)]))
-        #expect(r1.births.count == 2 && r1.deaths.count == 2)
+        #expect(r1.births.count == 2)
         _ = e.tick()
         #expect(e.liveCells() == cells([(3, 5), (4, 5), (5, 5)]))
     }
@@ -392,20 +392,18 @@ private func slot(_ r: Double) -> Int { Int(r * Double(colorSlots)) }
 }
 
 @Suite struct LifeWorldTests {
-    @Test func colorsBirthsByTheirOrganismAndDeathsByTheOrganismTheyLeft() {
+    @Test func colorsBirthsByTheirOrganism() {
         let world = LifeWorld(width: 128, height: 128, rng: sequence([0.3]))
         world.place(pattern("blinker"), x: 60, y: 64, quarterTurns: 0)
         let result = world.tick()
         #expect(result.births.count == 2)
-        #expect(result.deaths.count == 2)
-        for c in result.births + result.deaths { #expect(c.paletteIndex == slot(0.3)) }
+        for c in result.births { #expect(c.paletteIndex == slot(0.3)) }
     }
 
-    @Test func attributesALoneCellDeathToItsPreviousOrganism() {
+    @Test func aLoneCellLeavesNoBirthsAndNoOrganism() {
         let world = LifeWorld(width: 128, height: 128, rng: sequence([0.7]))
         world.toggle(5, 5)
         let result = world.tick()
-        #expect(result.deaths == [ColoredCell(x: 5, y: 5, paletteIndex: slot(0.7))])
         #expect(result.births.isEmpty)
         #expect(world.organismCount == 0)
     }
@@ -421,7 +419,7 @@ private func slot(_ r: Double) -> Int { Int(r * Double(colorSlots)) }
         #expect(world.organismCount == 2)
     }
 
-    @Test func editsRetrackImmediatelyWithoutBirthsOrDeaths() {
+    @Test func editsRetrackImmediatelyWithoutBirths() {
         let world = LifeWorld(width: 128, height: 128, rng: sequence([0.5]))
         world.toggle(3, 3)
         #expect(world.organismCount == 1)

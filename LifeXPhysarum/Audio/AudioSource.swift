@@ -3,7 +3,7 @@ import QuartzCore
 import Synchronization
 
 /// Listens to an audio input and, on its own queue, about as often as
-/// Physarum steps, turns the newest sound into actors and food with an
+/// Physarum steps, turns the newest sound into actors with an
 /// AudioProcessor, handing the results to the main actor.
 nonisolated final class AudioSource: @unchecked Sendable {
     private let capture = AudioCapture()

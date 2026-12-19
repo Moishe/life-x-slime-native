@@ -5,7 +5,6 @@ nonisolated struct Cell: Hashable {
 
 nonisolated struct TickResult {
     var births: [Cell]
-    var deaths: [Cell]
 }
 
 /// A B3/S23 Life board. Cells beyond the edges are dead (no wrapping).
@@ -53,7 +52,6 @@ nonisolated final class LifeEngine {
 
     func tick() -> TickResult {
         var births: [Cell] = []
-        var deaths: [Cell] = []
         let w = width
         let h = height
         cells.withUnsafeBufferPointer { cur in
@@ -75,12 +73,11 @@ nonisolated final class LifeEngine {
                         let lives = alive ? (n == 2 || n == 3) : n == 3
                         nxt[i] = lives ? 1 : 0
                         if lives && !alive { births.append(Cell(x: x, y: y)) }
-                        if !lives && alive { deaths.append(Cell(x: x, y: y)) }
                     }
                 }
             }
         }
         swap(&cells, &next)
-        return TickResult(births: births, deaths: deaths)
+        return TickResult(births: births)
     }
 }

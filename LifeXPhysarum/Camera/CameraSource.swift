@@ -7,7 +7,7 @@ nonisolated struct CameraDevice: Identifiable, Hashable, Sendable {
     let name: String
 }
 
-/// Captures the camera on its own queue, turns each frame into actors and food
+/// Captures the camera on its own queue, turns each frame into actors
 /// with a CameraProcessor, and hands the results to the main actor.
 nonisolated final class CameraSource: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     enum Failure: LocalizedError {

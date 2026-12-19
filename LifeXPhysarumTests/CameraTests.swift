@@ -19,7 +19,7 @@ import Testing
     @Test func theFirstFrameOnlySetsTheBaseline() {
         let detector = MotionDetector(threshold: 0.1)
         let result = detector.process(frame(4, green))
-        #expect(result.births.isEmpty && result.deaths.isEmpty && result.movingCells == 0)
+        #expect(result.births.isEmpty && result.movingCells == 0)
     }
 
     @Test func aCellThatChangesIsABirthInItsHueAtFullSaturation() throws {
@@ -56,21 +56,19 @@ import Testing
         #expect(result.births.isEmpty && result.movingCells == 0)
     }
 
-    @Test func aCellThatStopsMovingDiesOnceInItsBirthColor() {
+    @Test func aCellThatStopsMovingIsNotBornAgain() {
         let detector = MotionDetector(threshold: 0.1)
         _ = detector.process(frame(4, dark))
-        let moved = detector.process(frame(4, dark, [6: green]))
+        _ = detector.process(frame(4, dark, [6: green]))
         let stopped = detector.process(frame(4, dark, [6: green]))
         #expect(stopped.births.isEmpty)
-        #expect(stopped.deaths == moved.births)
-        #expect(detector.process(frame(4, dark, [6: green])).deaths.isEmpty)
     }
 
     @Test func aNewSizeStartsANewBaseline() {
         let detector = MotionDetector(threshold: 0.1)
         _ = detector.process(frame(4, dark))
         let result = detector.process(frame(8, green))
-        #expect(result.births.isEmpty && result.deaths.isEmpty)
+        #expect(result.births.isEmpty)
     }
 }
 
@@ -93,7 +91,7 @@ import Testing
     @Test func aPlainFrameHasNoEdges() {
         let detector = EdgeDetector(threshold: 0.1)
         let result = detector.process(split(dark))
-        #expect(result.births.isEmpty && result.deaths.isEmpty && result.movingCells == 0)
+        #expect(result.births.isEmpty && result.movingCells == 0)
     }
 
     @Test func cellsOnAnEdgeAreBornFromTheFirstFrameInTheirHue() throws {
@@ -117,7 +115,7 @@ import Testing
         let detector = EdgeDetector(threshold: 0.1)
         _ = detector.process(split(green))
         let again = detector.process(split(green))
-        #expect(again.births.count == 12 && again.deaths.isEmpty)
+        #expect(again.births.count == 12)
     }
 
     @Test func faintEdgesAreIgnored() {
@@ -125,21 +123,18 @@ import Testing
         #expect(detector.process(split(SIMD3(30, 30, 30))).births.isEmpty)
     }
 
-    @Test func anEdgeThatGoesAwayDiesOnceInItsBirthColor() {
+    @Test func anEdgeThatGoesAwayStopsBeingBorn() {
         let detector = EdgeDetector(threshold: 0.1)
-        let edge = detector.process(split(green))
+        _ = detector.process(split(green))
         let gone = detector.process(split(dark))
         #expect(gone.births.isEmpty)
-        #expect(Set(gone.deaths.map { [$0.x, $0.y] }) == Set(edge.births.map { [$0.x, $0.y] }))
-        #expect(gone.deaths.allSatisfy { d in edge.births.contains(d) })
-        #expect(detector.process(split(dark)).deaths.isEmpty)
     }
 
-    @Test func aMovedEdgeDiesWhereItWasAndIsBornWhereItIs() {
+    @Test func aMovedEdgeIsBornWhereItIs() {
         let detector = EdgeDetector(threshold: 0.1)
         _ = detector.process(split(green, at: 3))
         let moved = detector.process(split(green, at: 4))
-        #expect(columns(moved.births) == [3, 4] && columns(moved.deaths) == [2])
+        #expect(columns(moved.births) == [3, 4])
     }
 }
 

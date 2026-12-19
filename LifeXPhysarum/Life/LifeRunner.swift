@@ -13,7 +13,7 @@ nonisolated final class LifeRunner: @unchecked Sendable {
         var gridSize: Int
         var texels: [UInt8]
         var organismCount: Int
-        /// From a tick: actors to spawn and food to seed.
+        /// From a tick: actors to spawn.
         var actors: [Actor] = []
         var isTick = false
     }

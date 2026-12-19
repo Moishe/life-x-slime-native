@@ -24,7 +24,7 @@ nonisolated struct CameraUpdate: Sendable {
     var movingCells = 0
 }
 
-/// Turns camera frames into actors and food, like LifeRunner does for Life
+/// Turns camera frames into actors, like LifeRunner does for Life
 /// ticks. Not thread-safe: the camera's queue owns it.
 nonisolated final class CameraProcessor {
     private let detector = MotionDetector(threshold: 0.1)
@@ -39,9 +39,8 @@ nonisolated final class CameraProcessor {
     func process(_ frame: CameraFrame, _ config: CameraConfig) -> CameraUpdate {
         if config.trigger != trigger {
             trigger = config.trigger
-            // Frames went to the other detector meanwhile, so each one's last frame is stale.
+            // Frames went to the edge detector meanwhile, so the motion detector's last frame is stale.
             detector.reset()
-            edgeDetector.reset()
         }
         let motion: MotionResult
         switch config.trigger {

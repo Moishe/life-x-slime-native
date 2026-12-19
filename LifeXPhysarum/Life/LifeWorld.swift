@@ -27,7 +27,6 @@ nonisolated struct ColoredCell: Equatable {
 
 nonisolated struct WorldTick {
     var births: [ColoredCell]
-    var deaths: [ColoredCell]
     var events: ClusterEvents
 }
 
@@ -57,10 +56,8 @@ nonisolated final class LifeWorld {
 
     func tick() -> WorldTick {
         let result = engine.tick()
-        // Deaths take the color of the organism the cell belonged to before this tick.
-        let deaths = result.deaths.map(colored)
         retrack()
-        return WorldTick(births: result.births.map(colored), deaths: deaths, events: latestEvents)
+        return WorldTick(births: result.births.map(colored), events: latestEvents)
     }
 
     func toggle(_ x: Int, _ y: Int) {
