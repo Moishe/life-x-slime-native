@@ -62,7 +62,7 @@ nonisolated func birthsToActors(_ births: [SeedCell], _ settings: SpawnSettings,
     return Array(actors.prefix(maxActors))
 }
 
-nonisolated enum SpawnMode: String, CaseIterable, Identifiable {
+nonisolated enum SpawnMode: String, CaseIterable, Identifiable, Codable {
     case burst, trickle
 
     var id: Self { self }

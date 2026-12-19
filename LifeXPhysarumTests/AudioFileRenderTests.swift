@@ -56,8 +56,10 @@ import Testing
         let model = try #require(SimulationModel())
         model.audioSettings.style = .radial
         model.audioSettings.sweepAtTop = true
+        let actorsPerBirth = model.settings.actorsPerBirth
         try await model.renderMovie(audio: wav, to: movie)
         #expect(model.renderProgress == nil && model.source == .life)
+        #expect(model.settings.actorsPerBirth == actorsPerBirth)
 
         let asset = AVURLAsset(url: movie)
         let video = try #require(try await asset.loadTracks(withMediaType: .video).first)

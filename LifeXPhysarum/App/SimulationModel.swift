@@ -16,8 +16,14 @@ struct Readouts: Equatable {
 }
 
 /// What releases actors: Life's births, motion in front of the camera, or sound.
-enum SeedSource: String, CaseIterable {
+enum SeedSource: String, CaseIterable, Codable {
     case life, camera, audio
+}
+
+/// How a source feeds the world: the actors each lit cell releases, and when they arrive.
+struct SourceSpawn: Codable, Equatable {
+    var actorsPerBirth: Int
+    var spawnMode: SpawnMode
 }
 
 /// Camera options. Not part of settings files (the web version has no camera).
@@ -138,7 +144,17 @@ final class SimulationModel {
     private(set) var renderProgress: RenderProgress?
     private(set) var isStartingRecording = false
     var notice: Notice?
-    private(set) var source = SeedSource.life
+    private(set) var source = SeedSource.life {
+        didSet {
+            guard source != oldValue else { return }
+            sourceSpawns[oldValue] = currentSpawn
+            if let spawn = sourceSpawns[source] { apply(spawn) }
+        }
+    }
+    /// Each source's own Actors per Birth and Spawn Mode, taken when it becomes
+    /// the source. `settings` holds the active source's; its entry here is as of
+    /// when it was last left. A source without an entry starts from the current values.
+    @ObservationIgnored private(set) var sourceSpawns: [SeedSource: SourceSpawn] = [:]
     private(set) var isStartingCamera = false
     var cameraSettings = FieldTracked(CameraSettings())
     private(set) var cameraDevices: [CameraDevice] = []
@@ -514,6 +530,17 @@ final class SimulationModel {
         }
     }
 
+    // MARK: Sources
+
+    private var currentSpawn: SourceSpawn {
+        SourceSpawn(actorsPerBirth: settings.actorsPerBirth, spawnMode: settings.spawnMode)
+    }
+
+    private func apply(_ spawn: SourceSpawn) {
+        settings.actorsPerBirth = spawn.actorsPerBirth
+        settings.spawnMode = spawn.spawnMode
+    }
+
     // MARK: Camera
 
     /// Switches what releases actors. Starting the camera or audio asks for
@@ -680,6 +707,7 @@ final class SimulationModel {
     private static let savedSettingsKey = "LastSessionSettings"
     private static let cameraSettingsKey = "CameraSettings"
     private static let audioSettingsKey = "AudioSettings"
+    private static let sourceSpawnsKey = "SourceSpawnSettings"
     @ObservationIgnored private var terminationObserver: NSObjectProtocol?
 
     /// Restores the last session's settings (as a settings file) from `defaults`,
@@ -697,6 +725,12 @@ final class SimulationModel {
            let saved = try? JSONDecoder().decode(AudioSettings.self, from: data) {
             audioSettings.value = saved
         }
+        if let data = defaults.data(forKey: Self.sourceSpawnsKey),
+           let saved = try? JSONDecoder().decode([SeedSource: SourceSpawn].self, from: data) {
+            sourceSpawns = saved
+            // The saved settings hold the pair of the source that was active; every launch starts on Life.
+            if let spawn = saved[source] { apply(spawn) }
+        }
         nonisolated(unsafe) let defaults = defaults // UserDefaults is thread-safe
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -709,6 +743,9 @@ final class SimulationModel {
         if let data = try? settingsFileData() { defaults.set(data, forKey: Self.savedSettingsKey) }
         if let data = try? JSONEncoder().encode(cameraSettings.value) { defaults.set(data, forKey: Self.cameraSettingsKey) }
         if let data = try? JSONEncoder().encode(audioSettings.value) { defaults.set(data, forKey: Self.audioSettingsKey) }
+        var spawns = sourceSpawns
+        spawns[source] = currentSpawn
+        if let data = try? JSONEncoder().encode(spawns) { defaults.set(data, forKey: Self.sourceSpawnsKey) }
     }
 
     // MARK: Export

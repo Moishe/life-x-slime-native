@@ -223,7 +223,7 @@ import Testing
 
 @Suite @MainActor struct SettingsPersistenceTests {
     /// removePersistentDomain leaves an empty plist behind; delete it too.
-    private func removeSuite(_ suite: String, _ defaults: UserDefaults) {
+    func removeSuite(_ suite: String, _ defaults: UserDefaults) {
         defaults.removePersistentDomain(forName: suite)
         let file = URL.libraryDirectory.appending(path: "Preferences/\(suite).plist")
         try? FileManager.default.removeItem(at: file)
