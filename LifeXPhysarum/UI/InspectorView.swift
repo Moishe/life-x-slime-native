@@ -21,7 +21,7 @@ struct InspectorView: View {
     private let defaultParams = PhysarumParams()
 
     var body: some View {
-        Form {
+        PanelContainer {
             layers
             relief
             life
@@ -35,13 +35,12 @@ struct InspectorView: View {
             lifecycle
             world
         }
-        .formStyle(.grouped)
     }
 
     // MARK: Sections
 
     private var layers: some View {
-        Section("Layers", isExpanded: $layersOpen) {
+        PanelSection("Layers", isExpanded: $layersOpen) {
             ParameterSlider(title: "Physarum Opacity", value: $model.settings.physarumOpacity, range: 0...1, step: 0.01,
                             defaultValue: defaults.physarumOpacity, key: "physarumOpacity", help: "How strongly the Physarum layer shows")
             ParameterSlider(title: "\(sourceLayerName) Opacity", value: $model.settings.lifeOpacity,
@@ -51,7 +50,7 @@ struct InspectorView: View {
     }
 
     private var relief: some View {
-        Section("Relief", isExpanded: $reliefOpen) {
+        PanelSection("Relief", isExpanded: $reliefOpen) {
             ParameterSlider(title: "Relief", value: $model.settings.relief, range: 0...1, step: 0.01,
                             defaultValue: defaults.relief, key: "relief",
                             help: "How strongly the Physarum layer is shaded as terrain, lit from the side, where actors have piled up (0 = flat)")
@@ -74,7 +73,7 @@ struct InspectorView: View {
     }
 
     private var life: some View {
-        Section("Life", isExpanded: $lifeOpen) {
+        PanelSection("Life", isExpanded: $lifeOpen) {
             Picker("Board Size", selection: Binding(get: { model.settings.lifeSize }, set: { model.setLifeSize($0) })) {
                 ForEach(lifeSizes, id: \.self) { size in
                     Text("\(size) × \(size)").tag(size)
@@ -115,7 +114,7 @@ struct InspectorView: View {
     }
 
     private var camera: some View {
-        Section("Camera", isExpanded: $cameraOpen) {
+        PanelSection("Camera", isExpanded: $cameraOpen) {
             Picker("Camera", selection: $model.cameraSettings.deviceID) {
                 Text("Default").tag(String?.none)
                 ForEach(model.cameraDevices) { device in
@@ -160,7 +159,7 @@ struct InspectorView: View {
     }
 
     private var audio: some View {
-        Section("Audio", isExpanded: $audioOpen) {
+        PanelSection("Audio", isExpanded: $audioOpen) {
             Picker("Input", selection: $model.audioSettings.inputID) {
                 Text("Default Input").tag(String?.none)
                 Section("Devices") {
@@ -234,7 +233,7 @@ struct InspectorView: View {
     }
 
     private var bridge: some View {
-        Section("Bridge", isExpanded: $bridgeOpen) {
+        PanelSection("Bridge", isExpanded: $bridgeOpen) {
             ParameterSlider(title: "Actors per Birth", value: $model.settings.actorsPerBirth, range: 0...256,
                             defaultValue: defaults.actorsPerBirth, key: "actorsPerBirth",
                             help: "Physarum actors spawned in each newborn Life cell's block, each moving cell in Camera mode, or each lit cell in Audio mode")
@@ -254,7 +253,7 @@ struct InspectorView: View {
     }
 
     private var sensing: some View {
-        Section("Sensing", isExpanded: $sensingOpen) {
+        PanelSection("Sensing", isExpanded: $sensingOpen) {
             ParameterSlider(title: "Look Slices", value: $model.params.lookSlices, range: 1...8, defaultValue: defaultParams.lookSlices,
                             key: "lookSlices", help: "Sensors on each side of an actor's heading")
             ParameterSlider(title: "Look Angle", value: $model.params.lookRadians, range: 0...Double.pi, step: 0.01,
@@ -265,7 +264,7 @@ struct InspectorView: View {
     }
 
     private var movement: some View {
-        Section("Movement", isExpanded: $movementOpen) {
+        PanelSection("Movement", isExpanded: $movementOpen) {
             ParameterSlider(title: "Wander", value: $model.params.directionRandomization, range: 0...2, step: 0.01,
                             defaultValue: defaultParams.directionRandomization, key: "directionRandomization", help: "Random turning added each step")
             ParameterSlider(title: "Momentum", value: $model.params.directionMomentum, range: 0...1, step: 0.01,
@@ -278,7 +277,7 @@ struct InspectorView: View {
     }
 
     private var deposit: some View {
-        Section("Deposit & Color", isExpanded: $depositOpen) {
+        PanelSection("Deposit & Color", isExpanded: $depositOpen) {
             ParameterSlider(title: "Intensity", value: $model.params.intensity, range: 0...2, step: 0.01,
                             defaultValue: defaultParams.intensity, key: "intensity", help: "How far an actor's deposit blends from the trail under it toward its own color")
             ParameterSlider(title: "Min Brightness", value: $model.params.minValue, range: 0...1, step: 0.01,
@@ -296,7 +295,7 @@ struct InspectorView: View {
     }
 
     private var fade: some View {
-        Section("Fade", isExpanded: $fadeOpen) {
+        PanelSection("Fade", isExpanded: $fadeOpen) {
             ParameterSlider(title: "Trail Fade", value: $model.params.fadeDecrement, range: 0...0.1, step: 0.001,
                             defaultValue: defaultParams.fadeDecrement, key: "fadeDecrement", help: "Subtracted from the trail on each fade step. The trail has 256 levels, so values under about 0.002 don't fade it; use Fade Every to fade more slowly")
             ParameterSlider(title: "Blur Center Weight", value: $model.params.blurMultiplier, range: 0...16, step: 0.1,
@@ -310,7 +309,7 @@ struct InspectorView: View {
     }
 
     private var lifecycle: some View {
-        Section("Reproduction & Lifecycle", isExpanded: $lifecycleOpen) {
+        PanelSection("Reproduction & Lifecycle", isExpanded: $lifecycleOpen) {
             ParameterSlider(title: "Reproduction", value: $model.params.spawnProbability, range: 0...0.05, step: 0.0001,
                             defaultValue: defaultParams.spawnProbability, key: "spawnProbability", help: "Chance per step that an actor has a child")
             ParameterSlider(title: "Crowding Limit", value: $model.params.crowdingLimit, range: 0...64,
@@ -336,7 +335,7 @@ struct InspectorView: View {
     }
 
     private var world: some View {
-        Section("World", isExpanded: $worldOpen) {
+        PanelSection("World", isExpanded: $worldOpen) {
             Toggle("Wrap at Edges", isOn: $model.params.wrapBounds)
                 .help("Actors leaving one edge come back at the other; otherwise they die")
             LabeledContent("Random Seed") {

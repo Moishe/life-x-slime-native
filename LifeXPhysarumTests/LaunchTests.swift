@@ -72,4 +72,34 @@ import Testing
         await DebugSnapshot.perform("wait=7", on: model, wait: &wait)
         #expect(wait == 7)
     }
+
+    @Test func aDebugScriptCanWiggleASlider() async throws {
+        let model = try #require(SimulationModel())
+        let start = model.params.directionRandomization
+        var seen: Set<Double> = []
+        model.params.didChange = { _, new in seen.insert(new.directionRandomization) }
+        var wait = 3.0
+        await DebugSnapshot.perform("wiggle", on: model, wait: &wait)
+        try await Task.sleep(for: .milliseconds(300))
+        DebugSnapshot.wiggle?.cancel()
+        DebugSnapshot.wiggle = nil
+        #expect(seen.count == 2) // back and forth between two values
+        #expect(seen.allSatisfy { abs($0 - start) < 0.011 })
+    }
+
+    @Test func theHangWatchReportsMainThreadStalls() async throws {
+        let watch = HangWatch()
+        try await Task.sleep(for: .milliseconds(100))
+        usleep(200_000) // a stall
+        try await Task.sleep(for: .milliseconds(100))
+        let lines = watch.stop().split(separator: "\n")
+        let first = try #require(lines.first)
+        let fields = first.split(separator: " ").map { $0.split(separator: "=") }
+        #expect(fields.map { String($0[0]) } == ["stalls", "worst", "seconds"])
+        let stalls = try #require(Int(fields[0][1]))
+        let worst = try #require(Int(fields[1][1]))
+        #expect(stalls >= 1 && lines.count == stalls + 1)
+        #expect(worst >= 190)
+        #expect(lines.dropFirst().compactMap { Int($0) }.max() == worst)
+    }
 }
