@@ -351,8 +351,6 @@ struct InspectorView: View {
                 Button("Clear Trail", action: model.clearTrail)
                 Button("Clear Actors", action: model.clearActors)
             }
-            Button("Reset Physarum Parameters", action: model.resetPhysarumParameters)
-                .help("Sets every Sensing, Movement, Deposit, Fade, Lifecycle and World value back to its default")
         }
     }
 }

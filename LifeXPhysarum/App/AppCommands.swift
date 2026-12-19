@@ -71,8 +71,16 @@ struct AppCommands: Commands {
                 Divider()
                 Button("Clear Trail") { model?.clearTrail() }
                 Button("Clear Actors") { model?.clearActors() }
+            }
+            .disabled(model == nil)
+        }
+
+        CommandMenu("Style") {
+            Group {
+                Button("Save Style…") { model?.isAskingForStyleName = true }
+                if let model { RevertStyleItem(model: model) }
                 Divider()
-                Button("Reset Physarum Parameters") { model?.resetPhysarumParameters() }
+                Button("Show Styles in Finder") { model?.styleLibrary.showInFinder() }
             }
             .disabled(model == nil)
         }
@@ -97,5 +105,16 @@ struct AppCommands: Commands {
     private func run(_ action: @escaping (SimulationModel) async -> Void) {
         guard let model else { return }
         Task { await action(model) }
+    }
+}
+
+/// The Style menu's Revert item. Its own view, so that a slider's change
+/// re-evaluates this item and not the whole menu bar.
+private struct RevertStyleItem: View {
+    let model: SimulationModel
+
+    var body: some View {
+        Button("Revert to “\(model.currentStyleName ?? "")”", action: model.revertStyle)
+            .disabled(!model.isStyleEdited)
     }
 }

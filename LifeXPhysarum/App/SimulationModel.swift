@@ -174,6 +174,18 @@ final class SimulationModel {
     /// The last export, for the status bar's "Show in Finder".
     private(set) var lastSaved: URL?
     let poolSizes: [Int]
+    /// Where the user's styles are read from and saved to.
+    @ObservationIgnored var styleLibrary = StyleLibrary(directory: StyleLibrary.userDirectory)
+    /// The styles to choose from, as of the last `refreshStyles`.
+    private(set) var styles = [StyleLibrary.defaultStyle]
+    /// The style last applied or saved.
+    private(set) var currentStyleName: String? = StyleLibrary.defaultStyleName
+    /// Set to ask the user what to call the style being saved.
+    var isAskingForStyleName = false
+    /// The style's values as they were right after the current style was applied,
+    /// and the same as a style file, which Revert applies.
+    private var appliedStyleValues: StyleValues
+    @ObservationIgnored private var appliedStyle: Data?
 
     // MARK: Simulation
 
@@ -223,6 +235,8 @@ final class SimulationModel {
         compositor.relief = initial.reliefSettings
         scheduler = SpawnScheduler(maxQueued: initial.poolSize)
         settings = FieldTracked(initial)
+        appliedStyleValues = StyleValues(initial, PhysarumParams())
+        appliedStyle = try? SettingsFile.serializeStyle(initial, PhysarumParams())
         settings.didChange = { [weak self] old, new in
             guard let self else { return }
             if new.palette != old.palette || new.colorCount != old.colorCount {
@@ -499,12 +513,6 @@ final class SimulationModel {
         life.reseed(seed)
     }
 
-    func resetPhysarumParameters() {
-        var reset = PhysarumParams()
-        reset.rngSeed = params.rngSeed
-        params.value = reset
-    }
-
     // MARK: Settings files
 
     func settingsFileData() throws -> Data {
@@ -548,12 +556,52 @@ final class SimulationModel {
     /// Applies a style file, or the style's part of a whole settings file. The
     /// source, its settings and the board stay as they are; a different pool
     /// size clears the actors, as in `loadSettings`.
-    func applyStyle(from data: Data, name: String) {
+    /// Returns false, with a notice, if the file can't be read.
+    @discardableResult
+    func applyStyle(from data: Data, name: String) -> Bool {
         do {
             apply(try SettingsFile.parseStyle(data, poolSizes: poolSizes), name: name)
+            return true
         } catch {
             notice = Notice(title: "Couldn’t open “\(name)”", message: error.localizedDescription)
+            return false
         }
+    }
+
+    /// Reads the styles to choose from again.
+    func refreshStyles() {
+        styles = styleLibrary.styles()
+    }
+
+    /// Whether a style value has changed since the current style was applied.
+    var isStyleEdited: Bool {
+        currentStyleName != nil && StyleValues(settings.value, params.value) != appliedStyleValues
+    }
+
+    /// Applies a style and makes it the current one.
+    func applyStyle(_ style: Style) {
+        guard applyStyle(from: style.data, name: style.name) else { return }
+        markStyleApplied(named: style.name)
+    }
+
+    /// Goes back to the current style as it was applied (not to its file, which may have gone).
+    func revertStyle() {
+        guard let name = currentStyleName, let data = appliedStyle else { return }
+        applyStyle(from: data, name: name)
+    }
+
+    /// Saves the current values as one of the user's styles, and makes it the current one.
+    func saveStyle(named name: String) throws {
+        let style = try styleLibrary.save(try styleData(), named: name)
+        refreshStyles()
+        markStyleApplied(named: style.name)
+    }
+
+    /// Records the values as they stand (so after any pool size fallback) as the current style's.
+    private func markStyleApplied(named name: String) {
+        currentStyleName = name
+        appliedStyleValues = StyleValues(settings.value, params.value)
+        appliedStyle = try? styleData()
     }
 
     // MARK: Sources
@@ -734,6 +782,8 @@ final class SimulationModel {
     private static let cameraSettingsKey = "CameraSettings"
     private static let audioSettingsKey = "AudioSettings"
     private static let sourceSpawnsKey = "SourceSpawnSettings"
+    private static let currentStyleNameKey = "CurrentStyleName"
+    private static let appliedStyleKey = "AppliedStyle"
     @ObservationIgnored private var terminationObserver: NSObjectProtocol?
 
     /// Restores the last session's settings (as a settings file) from `defaults`,
@@ -757,6 +807,13 @@ final class SimulationModel {
             // The saved settings hold the pair of the source that was active; every launch starts on Life.
             if let spawn = saved[source] { apply(spawn) }
         }
+        // Without these the current style stays Default, edited if the restored values differ from it.
+        if let name = defaults.string(forKey: Self.currentStyleNameKey), let data = defaults.data(forKey: Self.appliedStyleKey),
+           let applied = try? SettingsFile.parseStyle(data, poolSizes: poolSizes) {
+            currentStyleName = name
+            appliedStyleValues = StyleValues(applied.applied(to: AppSettings()), applied.applied(to: PhysarumParams()))
+            appliedStyle = data
+        }
         nonisolated(unsafe) let defaults = defaults // UserDefaults is thread-safe
         terminationObserver = NotificationCenter.default.addObserver(
             forName: NSApplication.willTerminateNotification, object: nil, queue: .main
@@ -772,6 +829,8 @@ final class SimulationModel {
         var spawns = sourceSpawns
         spawns[source] = currentSpawn
         if let data = try? JSONEncoder().encode(spawns) { defaults.set(data, forKey: Self.sourceSpawnsKey) }
+        defaults.set(currentStyleName, forKey: Self.currentStyleNameKey)
+        defaults.set(appliedStyle, forKey: Self.appliedStyleKey)
     }
 
     // MARK: Export
