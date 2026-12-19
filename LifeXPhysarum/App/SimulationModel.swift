@@ -411,6 +411,11 @@ final class SimulationModel {
         life.edit(edit)
     }
 
+    /// The board's live cells, after any edits already made.
+    func liveCells() -> [Cell] {
+        life.liveCells()
+    }
+
     func clearBoard() { editWorld { $0.clear() } }
 
     func randomFill() {
@@ -510,21 +515,42 @@ final class SimulationModel {
     /// setPoolSize, so they clear the board or actors as the inspector does.
     func loadSettings(from data: Data, name: String) {
         do {
-            let loaded = try SettingsFile.parse(data, poolSizes: poolSizes)
-            let newSettings = loaded.applied(to: settings.value)
-            let newParams = loaded.applied(to: params.value)
-            var plain = newSettings
-            plain.lifeSize = settings.lifeSize
-            plain.poolSize = settings.poolSize
-            settings.value = plain
-            if newSettings.lifeSize != settings.lifeSize { setLifeSize(newSettings.lifeSize) }
-            if newSettings.poolSize != settings.poolSize { setPoolSize(newSettings.poolSize) }
-            let seedChanged = newParams.rngSeed != params.rngSeed
-            params.value = newParams
-            if seedChanged { reseed(newParams.rngSeed) }
-            if !loaded.warnings.isEmpty {
-                notice = Notice(title: "Loaded “\(name)” with problems", message: loaded.warnings.joined(separator: "\n"))
-            }
+            apply(try SettingsFile.parse(data, poolSizes: poolSizes), name: name)
+        } catch {
+            notice = Notice(title: "Couldn’t open “\(name)”", message: error.localizedDescription)
+        }
+    }
+
+    private func apply(_ loaded: LoadedSettings, name: String) {
+        let newSettings = loaded.applied(to: settings.value)
+        let newParams = loaded.applied(to: params.value)
+        var plain = newSettings
+        plain.lifeSize = settings.lifeSize
+        plain.poolSize = settings.poolSize
+        settings.value = plain
+        if newSettings.lifeSize != settings.lifeSize { setLifeSize(newSettings.lifeSize) }
+        if newSettings.poolSize != settings.poolSize { setPoolSize(newSettings.poolSize) }
+        let seedChanged = newParams.rngSeed != params.rngSeed
+        params.value = newParams
+        if seedChanged { reseed(newParams.rngSeed) }
+        if !loaded.warnings.isEmpty {
+            notice = Notice(title: "Loaded “\(name)” with problems", message: loaded.warnings.joined(separator: "\n"))
+        }
+    }
+
+    // MARK: Styles
+
+    /// The current World, Colony and Look values as a style file.
+    func styleData() throws -> Data {
+        try SettingsFile.serializeStyle(settings.value, params.value)
+    }
+
+    /// Applies a style file, or the style's part of a whole settings file. The
+    /// source, its settings and the board stay as they are; a different pool
+    /// size clears the actors, as in `loadSettings`.
+    func applyStyle(from data: Data, name: String) {
+        do {
+            apply(try SettingsFile.parseStyle(data, poolSizes: poolSizes), name: name)
         } catch {
             notice = Notice(title: "Couldn’t open “\(name)”", message: error.localizedDescription)
         }

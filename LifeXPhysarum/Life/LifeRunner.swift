@@ -91,6 +91,11 @@ nonisolated final class LifeRunner: @unchecked Sendable {
         return alive
     }
 
+    /// The board's live cells, waiting for queued work.
+    func liveCells() -> [Cell] {
+        queue.sync { world.engine.liveCells() }
+    }
+
     /// Replaces the board with an empty one of a new size.
     func resize(_ size: Int) {
         queue.async {

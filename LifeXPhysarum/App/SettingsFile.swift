@@ -20,17 +20,18 @@ enum SettingsFile {
     }
 
     /// Everything in the inspector except moment-to-moment state (playing).
+    /// The source's settings are nil, and so left out, in a style file.
     private struct Saved: Codable {
-        var lifeHz: Double
-        var randomDensity: Double
-        var actorsPerBirth: Int
-        var spawnMode: String
+        var lifeHz: Double?
+        var randomDensity: Double?
+        var actorsPerBirth: Int?
+        var spawnMode: String?
         var palette: String
         var colorCount: Int
         var lifeOpacity: Double
         var physarumOpacity: Double
         var poolSize: Int
-        var lifeSize: Int
+        var lifeSize: Int?
         var relief: Double
         var reliefHeight: Double
         var lightAngle: Double
@@ -54,6 +55,31 @@ enum SettingsFile {
             relief: s.relief, reliefHeight: s.reliefHeight, lightAngle: s.lightAngle, lightElevation: s.lightElevation,
             heightGain: s.heightGain, heightDecay: s.heightDecay
         )
+        return try encode(saved, params)
+    }
+
+    /// The `settings` keys a style holds; every `physarum` key is a style key.
+    static let styleSettingKeys: Set<String> = [
+        "poolSize", "palette", "colorCount", "physarumOpacity", "lifeOpacity",
+        "relief", "reliefHeight", "lightAngle", "lightElevation", "heightGain", "heightDecay",
+    ]
+
+    /// The `settings` keys that belong to the source, which a style never holds.
+    private static let sourceSettingKeys: Set<String> = ["lifeHz", "randomDensity", "lifeSize", "actorsPerBirth", "spawnMode"]
+
+    /// A style file: a settings file with only the style's keys.
+    static func serializeStyle(_ s: AppSettings, _ params: PhysarumParams) throws -> Data {
+        let saved = Saved(
+            palette: s.palette, colorCount: s.colorCount,
+            lifeOpacity: s.lifeOpacity, physarumOpacity: s.physarumOpacity,
+            poolSize: s.poolSize,
+            relief: s.relief, reliefHeight: s.reliefHeight, lightAngle: s.lightAngle, lightElevation: s.lightElevation,
+            heightGain: s.heightGain, heightDecay: s.heightDecay
+        )
+        return try encode(saved, params)
+    }
+
+    private static func encode(_ saved: Saved, _ params: PhysarumParams) throws -> Data {
         let encoder = JSONEncoder()
         encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
         return try encoder.encode(File(version: version, settings: saved, physarum: params))
@@ -63,11 +89,22 @@ enum SettingsFile {
     /// a warning so one bad value doesn't spoil the rest; only an unreadable file
     /// or a different version is an error.
     static func parse(_ data: Data, poolSizes: [Int]) throws -> LoadedSettings {
+        try parse(data, poolSizes: poolSizes, leavingOut: [])
+    }
+
+    /// Reads a settings file as a style: the same as `parse`, but the source's
+    /// settings are left out without a warning, whatever they hold.
+    static func parseStyle(_ data: Data, poolSizes: [Int]) throws -> LoadedSettings {
+        try parse(data, poolSizes: poolSizes, leavingOut: sourceSettingKeys)
+    }
+
+    private static func parse(_ data: Data, poolSizes: [Int], leavingOut: Set<String>) throws -> LoadedSettings {
         guard let object = try? JSONSerialization.jsonObject(with: data, options: [.fragmentsAllowed]),
               let root = object as? [String: Any],
-              let settings = root["settings"] as? [String: Any],
+              let allSettings = root["settings"] as? [String: Any],
               let physarum = root["physarum"] as? [String: Any]
         else { throw Failure.notASettingsFile }
+        let settings = allSettings.filter { !leavingOut.contains($0.key) }
         guard let version = root["version"] as? NSNumber, !version.isBool, version.doubleValue == Double(Self.version) else {
             throw Failure.unsupportedVersion(root["version"].map(describe) ?? "undefined")
         }
