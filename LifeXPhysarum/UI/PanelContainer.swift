@@ -1,6 +1,6 @@
 import SwiftUI
 
-// A panel is a List of collapsible Sections, not a grouped Form. A grouped Form
+// A panel is a List of collapsible sections, not a grouped Form. A grouped Form
 // lays every open row out again whenever one row's layout changes, such as a
 // slider's value text changing width during a drag; a List lays rows out one
 // at a time.
@@ -9,7 +9,8 @@ import SwiftUI
 // "wiggle" and "hangwatch"), on a 1024 board with 2M actors, radial audio and
 // all 12 sections open, in an optimized build:
 //   grouped Form:  stalls=92 worst=683 (about 400 ms for every stall)
-//   List:          stalls=3 worst=66 (the worst of three runs)
+//   List:          one stall of about 70 ms in most runs, which also happens
+//                  with no drag; now and then one of about 250 ms
 
 /// The scrolling container for a panel's sections.
 struct PanelContainer<Content: View>: View {
@@ -38,9 +39,29 @@ struct PanelSection<Content: View>: View {
         self.content = content()
     }
 
+    // The header is a button with its own chevron: a List's sections show no
+    // disclosure control of their own outside a sidebar.
     var body: some View {
-        Section(title, isExpanded: $isExpanded) {
-            content
+        Section {
+            if isExpanded {
+                content
+            }
+        } header: {
+            Button {
+                isExpanded.toggle()
+            } label: {
+                HStack {
+                    Text(title)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        .accessibilityHidden(true)
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityValue(isExpanded ? "Expanded" : "Collapsed")
+            .help(isExpanded ? "Hide \(title)" : "Show \(title)")
         }
     }
 }
