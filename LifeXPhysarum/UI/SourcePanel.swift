@@ -212,15 +212,26 @@ struct AudioSourceControls: View {
                         }
                     }
                     .help("Listen for the beat of what’s playing and set the Sweep Tempo to it. It takes several seconds of steady rhythm to settle, and follows when the tempo changes. Turn it off to keep the last tempo found")
-                    Toggle("Sweep at Top", isOn: $model.audioSettings.sweepAtTop)
-                        .disabled(model.audioSettings.sweepBPM == 0)
-                        .help("Keep the sweep at 12 o’clock and turn the field, and everything on it, around the center instead. The view zooms in so the board’s edges never show. Recordings turn too")
+                    SweepAtTopToggle(model: model)
                 }
             }
             .onAppear(perform: model.refreshAudioInputs)
             GridSection(model: model, isExpanded: $gridOpen)
             ReleasingActors(model: model, isExpanded: $releasingOpen)
         }
+    }
+}
+
+/// The Sweep at Top switch. Its own view: it is off-limits while the sweep
+/// tempo is 0, so it reads the tempo, and it alone is redrawn as the Sweep
+/// Tempo slider moves.
+private struct SweepAtTopToggle: View {
+    @Bindable var model: SimulationModel
+
+    var body: some View {
+        Toggle("Sweep at Top", isOn: $model.audioSettings.sweepAtTop)
+            .disabled(model.audioSettings.sweepBPM == 0)
+            .help("Keep the sweep at 12 o’clock and turn the field, and everything on it, around the center instead. The view zooms in so the board’s edges never show. Recordings turn too")
     }
 }
 

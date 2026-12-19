@@ -48,7 +48,7 @@ struct HelpView: View {
                             }
                         }
                     }
-                    Text("Space, →, R, T, X and C work when the field has focus (click it); Space and R also work in the pattern list.")
+                    Text("Space, →, R, X and C work when the field has focus (click it); Space and R also work in the pattern list.")
                         .font(.callout).foregroundStyle(.secondary)
                 }
             }

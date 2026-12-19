@@ -86,6 +86,7 @@ struct FieldTrackedTests {
     /// The Source panel's views make many sliders; dragging one must not redraw the views that hold them.
     @Test func theSourcePanelDoesNotObserveSliderFields() throws {
         let model = try #require(SimulationModel())
+        model.audioSettings.style = .radial // shows every audio row
         let open = Binding.constant(true)
         let made = Probe {
             _ = LifeSourceControls(model: model, boardOpen: open, releasingOpen: open).body
@@ -96,6 +97,7 @@ struct FieldTrackedTests {
         model.settings.lifeHz = 3
         model.settings.actorsPerBirth = 9
         model.audioSettings.gainDB = 3
+        model.audioSettings.sweepBPM = 90
         model.cameraSettings.motionThreshold = 0.2
         #expect(!made.fired)
     }
@@ -112,6 +114,7 @@ struct FieldTrackedTests {
         model.params.lookDistance = 21
         model.params.fadeDecrement = 0.02
         model.settings.relief = 0.5
+        model.settings.colorCount = 5
         #expect(!made.fired)
     }
 

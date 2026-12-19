@@ -51,27 +51,29 @@ enum StyleTab: String, CaseIterable {
     case look = "Look"
 }
 
-/// The current style's name and the styles to choose from. Its own view: it
-/// reads whether the style is edited, which every style value changes, so it
-/// alone is redrawn as sliders move.
+/// The current style's name and the styles to choose from.
 private struct StyleHeader: View {
     let model: SimulationModel
 
     var body: some View {
+        let userStyles = model.styles.filter { !$0.isBuiltIn }
         HStack {
-            Menu(title) {
+            Menu {
                 ForEach(model.styles.filter(\.isBuiltIn)) { style in
                     Button(style.name) { model.applyStyle(style) }
                 }
-                Divider()
-                ForEach(model.styles.filter { !$0.isBuiltIn }) { style in
-                    Button(style.name) { model.applyStyle(style) }
+                if !userStyles.isEmpty {
+                    Divider()
+                    ForEach(userStyles) { style in
+                        Button(style.name) { model.applyStyle(style) }
+                    }
                 }
                 Divider()
-                Button("Revert to “\(model.currentStyleName ?? "")”", action: model.revertStyle)
-                    .disabled(!model.isStyleEdited)
+                RevertStyleButton(model: model)
                 Button("Save Style…") { model.isAskingForStyleName = true }
                 Button("Show Styles in Finder") { model.styleLibrary.showInFinder() }
+            } label: {
+                StyleTitle(model: model)
             }
             .help("The style: the World, Colony and Look settings, saved and loaded as one. Choosing a style leaves the source as it is")
             Button("Save…") { model.isAskingForStyleName = true }
@@ -83,10 +85,26 @@ private struct StyleHeader: View {
             model.refreshStyles()
         }
     }
+}
 
-    private var title: String {
+/// The current style's name, marked when its values have been changed. Its own
+/// view, like RevertStyleButton: whether the style is edited depends on every
+/// style value, so these alone are redrawn as sliders move.
+private struct StyleTitle: View {
+    let model: SimulationModel
+
+    var body: some View {
         let name = model.currentStyleName ?? "Style"
-        return model.isStyleEdited ? "\(name) — Edited" : name
+        Text(model.isStyleEdited ? "\(name) — Edited" : name)
+    }
+}
+
+private struct RevertStyleButton: View {
+    let model: SimulationModel
+
+    var body: some View {
+        Button("Revert to “\(model.currentStyleName ?? "")”", action: model.revertStyle)
+            .disabled(!model.isStyleEdited)
     }
 }
 
@@ -106,7 +124,8 @@ struct SaveStylePrompt: ViewModifier {
                         // Once this alert has gone: two can't be up at once.
                         DispatchQueue.main.async { isConfirmingReplace = true }
                     } else {
-                        model.saveStyleOrExplain(named: name)
+                        // Likewise: a name that can't be used raises a notice.
+                        DispatchQueue.main.async { model.saveStyleOrExplain(named: name) }
                     }
                 }
                 Button("Cancel", role: .cancel) {}
@@ -126,6 +145,21 @@ struct SaveStylePrompt: ViewModifier {
                         Text("A style with this name already exists.")
                     }
             }
+    }
+}
+
+/// The colors the source draws in. Its own view: it reads the palette and the
+/// color count, so it alone is redrawn as the Color Count slider moves.
+private struct SourcePaletteSwatch: View {
+    let model: SimulationModel
+
+    var body: some View {
+        if model.source == .audio {
+            PaletteSwatch(colors: model.audioColors, labels: noteNames)
+                .help("Audio draws in 12 of the palette’s colors, one per note, C to B. With Colors set to Pitch, every note takes its color in any octave")
+        } else {
+            PaletteSwatch(colors: model.lifeColors)
+        }
     }
 }
 
@@ -274,12 +308,7 @@ struct LookTab: View {
                                 defaultValue: defaults.colorCount, key: "colorCount",
                                 help: "How many colors organisms wear. Fewer than the palette has picks evenly among them; more blends between neighbors. Audio always uses 12, one per note")
                     .disabled(model.source == .audio)
-                if model.source == .audio {
-                    PaletteSwatch(colors: model.audioColors, labels: noteNames)
-                        .help("Audio draws in 12 of the palette’s colors, one per note, C to B. With Colors set to Pitch, every note takes its color in any octave")
-                } else {
-                    PaletteSwatch(colors: model.lifeColors)
-                }
+                SourcePaletteSwatch(model: model)
                 }
                 .disabled(model.source == .camera && model.cameraSettings.colors != .palette)
             }

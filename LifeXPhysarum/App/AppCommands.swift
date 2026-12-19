@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Menu bar items. Single-key shortcuts (Space, →, R, T, X, C) are handled by the
+/// Menu bar items. Single-key shortcuts (Space, →, R, X, C) are handled by the
 /// field view so they never steal keys from the panels' text fields.
 struct AppCommands: Commands {
     let model: SimulationModel?
