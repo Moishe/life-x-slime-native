@@ -138,8 +138,7 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
         }
         // Shift keeps its case here, so X and x can differ.
         if event.charactersIgnoringModifiers == "X" {
-            model.clearActors()
-            model.clearTrail()
+            model.clearActorsAndTrail()
             return
         }
         switch event.charactersIgnoringModifiers?.lowercased() {

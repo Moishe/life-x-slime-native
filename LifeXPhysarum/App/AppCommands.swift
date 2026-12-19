@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Menu bar items. Single-key shortcuts (Space, →, R, T, X, C) are handled by the
-/// field view so they never steal keys from the inspector's text fields.
+/// field view so they never steal keys from the panels' text fields.
 struct AppCommands: Commands {
     let model: SimulationModel?
     @FocusedValue(\.showInspector) private var showInspector
@@ -10,7 +10,7 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .sidebar) {
-            Button(showSidebar?.wrappedValue == false ? "Show Sidebar" : "Hide Sidebar") {
+            Button(showSidebar?.wrappedValue == false ? "Show Source Panel" : "Hide Source Panel") {
                 showSidebar?.wrappedValue.toggle()
             }
             .keyboardShortcut("s", modifiers: [.command, .control])
@@ -69,6 +69,7 @@ struct AppCommands: Commands {
                 }
                 .disabled(model?.source != .life)
                 Divider()
+                Button("Clear Actors and Trail") { model?.clearActorsAndTrail() }
                 Button("Clear Trail") { model?.clearTrail() }
                 Button("Clear Actors") { model?.clearActors() }
             }
@@ -86,7 +87,7 @@ struct AppCommands: Commands {
         }
 
         CommandGroup(before: .toolbar) {
-            Button(showInspector?.wrappedValue == true ? "Hide Inspector" : "Show Inspector") {
+            Button(showInspector?.wrappedValue == true ? "Hide Style Panel" : "Show Style Panel") {
                 showInspector?.wrappedValue.toggle()
             }
             .keyboardShortcut("i", modifiers: [.command, .option])

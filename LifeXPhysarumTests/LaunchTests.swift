@@ -58,6 +58,29 @@ import Testing
         #expect(try await runUntilActorsLive(model, seconds: 5))
     }
 
+    /// Whether any pixel of the trail has color.
+    func trailHasColor(_ model: SimulationModel) -> Bool {
+        let pixels = readTexture(model.sim.trail).pixels
+        return stride(from: 0, to: pixels.count, by: 4).contains { pixels[$0] != 0 || pixels[$0 + 1] != 0 || pixels[$0 + 2] != 0 }
+    }
+
+    @Test func clearActorsAndTrailClearsBoth() async throws {
+        let model = try #require(SimulationModel())
+        model.prepareLaunch()
+        model.togglePlaying()
+        #expect(try await runUntilActorsLive(model, seconds: 5))
+        model.togglePlaying() // paused, so Life releases no more
+        try await Task.sleep(for: .milliseconds(100))
+        model.advance(dtMs: 40)
+        #expect(model.sim.readCounters().aliveCount > 0)
+        #expect(trailHasColor(model))
+
+        model.clearActorsAndTrail()
+        model.advance(dtMs: 40)
+        #expect(model.sim.readCounters().aliveCount == 0)
+        #expect(!trailHasColor(model))
+    }
+
     @Test func aDebugScriptCanPressPlayAndSetThePool() async throws {
         let model = try #require(SimulationModel())
         var wait = 3.0

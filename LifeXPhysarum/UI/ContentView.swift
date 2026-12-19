@@ -63,15 +63,23 @@ struct ContentView: View {
                    systemImage: model.settings.playing ? "pause.fill" : "play.fill",
                    action: model.togglePlaying)
                 .help(playHelp)
-            Button("Step", systemImage: "forward.frame.fill", action: model.step)
-                .help("Advance Life by one generation (→)")
-                .disabled(model.source != .life)
         }
-        ToolbarItemGroup(placement: .navigation) {
-            Button("Random Fill", systemImage: "die.face.5", action: model.randomFill)
-                .help("Fill the board randomly at the Fill Density")
-            Button("Clear Board", systemImage: "eraser", action: model.clearBoard)
-                .help("Kill every Life cell")
+        ToolbarItem(placement: .primaryAction) {
+            Menu {
+                Button("Clear Actors", action: model.clearActors)
+                Button("Clear Trail", action: model.clearTrail)
+            } label: {
+                Label("Clear", systemImage: "trash")
+            } primaryAction: {
+                model.clearActorsAndTrail()
+            }
+            .help("Clear the actors and the trail (⇧X). The arrow clears each on its own")
+        }
+        ToolbarItem(placement: .primaryAction) {
+            Button("Snapshot", systemImage: "camera") {
+                Task { await model.exportImagesWithPanel() }
+            }
+            .help("Save the picture as images (⇧⌘E)")
         }
         ToolbarItem(placement: .primaryAction) {
             Button {
@@ -85,8 +93,8 @@ struct ContentView: View {
             .help(model.isRecording ? "Stop and save the movie (⇧⌘R)" : "Record the mix to an MP4 movie (⇧⌘R)")
         }
         ToolbarItem(placement: .primaryAction) {
-            Button("Inspector", systemImage: "sidebar.trailing") { showInspector.toggle() }
-                .help(showInspector ? "Hide the inspector (⌥⌘I)" : "Show the inspector (⌥⌘I)")
+            Button("Style Panel", systemImage: "sidebar.trailing") { showInspector.toggle() }
+                .help(showInspector ? "Hide the Style panel (⌥⌘I)" : "Show the Style panel (⌥⌘I)")
         }
     }
 }

@@ -192,7 +192,7 @@ final class SimulationModel {
     @ObservationIgnored private let context: MetalContext
     @ObservationIgnored let compositor: Compositor
     @ObservationIgnored private var life: LifeRunner!
-    @ObservationIgnored private let sim: PhysarumSim
+    @ObservationIgnored let sim: PhysarumSim
     @ObservationIgnored private let scheduler: SpawnScheduler
     @ObservationIgnored private var lifeClock = FixedStepClock(hz: 1, maxStepsPerAdvance: 1)
     @ObservationIgnored private var physClock = FixedStepClock(hz: physarumHz, maxStepsPerAdvance: 4)
@@ -515,6 +515,11 @@ final class SimulationModel {
     }
 
     func clearTrail() { sim.clearTrail() }
+
+    func clearActorsAndTrail() {
+        clearActors()
+        clearTrail()
+    }
 
     /// Restarts the seeded RNG (palette choices, random fill, spawned actors' RNG states).
     func reseed(_ seed: Int) {
