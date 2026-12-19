@@ -13,7 +13,6 @@ struct InspectorView: View {
     @AppStorage("section.sensing") private var sensingOpen = true
     @AppStorage("section.movement") private var movementOpen = true
     @AppStorage("section.deposit") private var depositOpen = false
-    @AppStorage("section.food") private var foodOpen = false
     @AppStorage("section.fade") private var fadeOpen = false
     @AppStorage("section.lifecycle") private var lifecycleOpen = false
     @AppStorage("section.world") private var worldOpen = false
@@ -32,7 +31,6 @@ struct InspectorView: View {
             sensing
             movement
             deposit
-            food
             fade
             lifecycle
             world
@@ -44,12 +42,6 @@ struct InspectorView: View {
 
     private var layers: some View {
         Section("Layers", isExpanded: $layersOpen) {
-            Picker("Show", selection: $model.settings.foodView) {
-                Text("Trail").tag(false)
-                Text("Food").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .help("Show the pheromone trail, or the food left where Life cells died (T)")
             ParameterSlider(title: "Physarum Opacity", value: $model.settings.physarumOpacity, range: 0...1, step: 0.01,
                             defaultValue: defaults.physarumOpacity, key: "physarumOpacity", help: "How strongly the Physarum layer shows")
             ParameterSlider(title: "\(sourceLayerName) Opacity", value: $model.settings.lifeOpacity,
@@ -303,17 +295,6 @@ struct InspectorView: View {
         }
     }
 
-    private var food: some View {
-        Section("Food", isExpanded: $foodOpen) {
-            ParameterSlider(title: "Food per Death", value: $model.params.foodPerDeath, range: 0...1, step: 0.01,
-                            defaultValue: defaultParams.foodPerDeath, key: "foodPerDeath", help: "Food left over a Life cell's block when it dies, in its organism's color")
-            ParameterSlider(title: "Exhaustion", value: $model.params.foodExhaustion, range: 0...1, step: 0.01,
-                            defaultValue: defaultParams.foodExhaustion, key: "foodExhaustion", help: "Actors die on food at least this dense (0 = never)")
-            ParameterSlider(title: "Sensitivity", value: $model.params.foodSensitivity, range: 0...2, step: 0.01,
-                            defaultValue: defaultParams.foodSensitivity, key: "foodSensitivity", help: "How strongly actors steer toward food of their own hue")
-        }
-    }
-
     private var fade: some View {
         Section("Fade", isExpanded: $fadeOpen) {
             ParameterSlider(title: "Trail Fade", value: $model.params.fadeDecrement, range: 0...0.1, step: 0.001,
@@ -325,10 +306,6 @@ struct InspectorView: View {
             ParameterSlider(title: "Fade Every", value: $model.params.fadeInterval, range: 1...100,
                             defaultValue: defaultParams.fadeInterval, unit: "steps", key: "fadeInterval",
                             help: "Fade the trail every this many steps, for trails that last longer")
-            ParameterSlider(title: "Food Fade", value: $model.params.foodFadeDecrement, range: 0...0.1, step: 0.0005,
-                            defaultValue: defaultParams.foodFadeDecrement, key: "foodFadeDecrement", help: "Subtracted from the food map on each food fade step")
-            ParameterSlider(title: "Food Fade Every", value: $model.params.foodFadeInterval, range: 1...10,
-                            defaultValue: defaultParams.foodFadeInterval, unit: "steps", key: "foodFadeInterval", help: "Fade the food map every this many steps")
         }
     }
 
@@ -372,11 +349,10 @@ struct InspectorView: View {
             .help("Restarts the random sequence for organism colors, random fill and new actors")
             HStack {
                 Button("Clear Trail", action: model.clearTrail)
-                Button("Clear Food", action: model.clearFood)
                 Button("Clear Actors", action: model.clearActors)
             }
             Button("Reset Physarum Parameters", action: model.resetPhysarumParameters)
-                .help("Sets every Sensing, Movement, Deposit, Food, Fade, Lifecycle and World value back to its default")
+                .help("Sets every Sensing, Movement, Deposit, Fade, Lifecycle and World value back to its default")
         }
     }
 }

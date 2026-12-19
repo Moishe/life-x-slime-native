@@ -19,7 +19,7 @@ enum SettingsFile {
         }
     }
 
-    /// Everything in the inspector except moment-to-moment state (playing, food view).
+    /// Everything in the inspector except moment-to-moment state (playing).
     private struct Saved: Codable {
         var lifeHz: Double
         var randomDensity: Double

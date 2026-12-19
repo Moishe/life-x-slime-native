@@ -251,8 +251,8 @@ final class SimulationModel {
     /// The colors sound is drawn in: the chosen palette at 12 colors, one per note, C first.
     var audioColors: [SIMD3<Float>] { paletteColors(settings.palette, count: audioColorCount) }
 
-    /// The field the view shows: the trail, or the food map in food view.
-    var displayedField: MTLTexture { settings.foodView ? sim.foodTexture : sim.trail }
+    /// The field the view shows: the trail.
+    var displayedField: MTLTexture { sim.trail }
 
     // MARK: Frame loop
 
@@ -354,7 +354,7 @@ final class SimulationModel {
         lifeInserts.add(spawns.count)
     }
 
-    /// Encodes the composite for the window: the field (or food) with Life and
+    /// Encodes the composite for the window: the field with Life and
     /// the placement ghost, into `viewport` of `target`.
     func encodeDisplay(into commandBuffer: MTLCommandBuffer, target: MTLTexture, viewport: MTLViewport, background: MTLClearColor) {
         compositor.encode(into: commandBuffer, target: target, viewport: viewport, background: background, field: displayedField,
@@ -479,7 +479,6 @@ final class SimulationModel {
     }
 
     func clearTrail() { sim.clearTrail() }
-    func clearFood() { sim.clearFood() }
 
     /// Restarts the seeded RNG (palette choices, random fill, spawned actors' RNG states).
     func reseed(_ seed: Int) {
@@ -772,7 +771,7 @@ final class SimulationModel {
         source = .audio
         clearActors()
         clearTrail()
-        clearFood()
+        sim.clearFood()
         pendingSeeds = []
         let processor = AudioProcessor(seed: params.rngSeed)
         let total = audio.frameCount

@@ -70,7 +70,6 @@ struct AppCommands: Commands {
                 .disabled(model?.source != .life)
                 Divider()
                 Button("Clear Trail") { model?.clearTrail() }
-                Button("Clear Food") { model?.clearFood() }
                 Button("Clear Actors") { model?.clearActors() }
                 Divider()
                 Button("Reset Physarum Parameters") { model?.resetPhysarumParameters() }
@@ -79,11 +78,6 @@ struct AppCommands: Commands {
         }
 
         CommandGroup(before: .toolbar) {
-            Button("Show Trail") { model?.settings.foodView = false }
-                .keyboardShortcut("1")
-            Button("Show Food") { model?.settings.foodView = true }
-                .keyboardShortcut("2")
-            Divider()
             Button(showInspector?.wrappedValue == true ? "Hide Inspector" : "Show Inspector") {
                 showInspector?.wrappedValue.toggle()
             }

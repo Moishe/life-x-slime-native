@@ -4,7 +4,7 @@ import AppKit
 /// Development aid: with LXP_DEBUG_SNAPSHOT set, sets up a scene, then saves
 /// the window and the field as PNGs into the app container's tmp directory.
 /// LXP_DEBUG_SNAPSHOT is a comma-separated list of steps: "fill", "glider",
-/// "food", "big", "inspector-closed", "wait=<seconds>", "audio=<style>" (seeds
+/// "big", "inspector-closed", "wait=<seconds>", "audio=<style>" (seeds
 /// from a generated tune), "autotempo", "colors=<pitch|loudness>", "palette=<name>",
 /// "distance=<pitch|loudness>".
 enum DebugSnapshot {
@@ -16,7 +16,6 @@ enum DebugSnapshot {
                 switch step {
                 case "fill": model.randomFill()
                 case "glider": model.click(Cell(x: 10, y: 10))
-                case "food": model.settings.foodView = true
                 case "big": model.setLifeSize(256); model.randomFill()
                 case "huge": model.setLifeSize(1024); model.randomFill()
                 case let s where s.hasPrefix("tool="):

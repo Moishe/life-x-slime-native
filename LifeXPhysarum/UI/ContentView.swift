@@ -83,14 +83,6 @@ struct ContentView: View {
                 .help("Kill every Life cell")
         }
         ToolbarItem(placement: .primaryAction) {
-            Picker("Show", selection: $model.settings.foodView) {
-                Label("Trail", systemImage: "scribble.variable").accessibilityLabel("Trail").tag(false)
-                Label("Food", systemImage: "leaf").accessibilityLabel("Food").tag(true)
-            }
-            .pickerStyle(.segmented)
-            .help("Show the trail or the food map (T)")
-        }
-        ToolbarItem(placement: .primaryAction) {
             Button {
                 Task { await model.toggleRecordingWithPanel() }
             } label: {

@@ -22,7 +22,6 @@ struct AppSettings: Equatable {
     var colorCount = 8
     var lifeOpacity = 0.05
     var physarumOpacity = 1.0
-    var foodView = false
     var poolSize = defaultPoolSize
     var lifeSize = 64
     /// Relief shading of the Physarum layer from the pile height field.

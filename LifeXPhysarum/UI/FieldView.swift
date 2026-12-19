@@ -146,7 +146,6 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
         case "x": model.clearActors()
         case "c": model.clearTrail()
         case "r": model.rotate()
-        case "t": model.settings.foodView.toggle()
         case " ": model.togglePlaying()
         case String(UnicodeScalar(NSRightArrowFunctionKey)!): model.step()
         default: super.keyDown(with: event)

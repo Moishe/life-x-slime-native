@@ -13,7 +13,6 @@ import Testing
     @Test func serializesVersionedJSONWithoutMomentToMomentState() throws {
         var s = AppSettings()
         s.playing = false
-        s.foodView = true
         let json = try JSONSerialization.jsonObject(with: SettingsFile.serialize(s, PhysarumParams())) as! [String: Any]
         #expect(json["version"] as? Int == SettingsFile.version)
         let settings = json["settings"] as! [String: Any]
