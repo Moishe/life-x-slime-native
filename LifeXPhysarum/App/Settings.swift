@@ -9,7 +9,7 @@ func cellSize(forLifeSize lifeSize: Int) -> Int {
     fieldSize / lifeSize
 }
 
-/// Everything in the inspector except the Physarum parameters.
+/// Everything in the panels except the Physarum parameters.
 struct AppSettings: Equatable {
     var playing = false
     var lifeHz = 7.5

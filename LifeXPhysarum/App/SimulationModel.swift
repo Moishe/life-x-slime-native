@@ -128,7 +128,7 @@ final class SimulationModel {
     // MARK: Interface state
 
     // Settings are observed a field at a time (see FieldTracked), so a slider's
-    // change redraws that slider, not the whole inspector. Never reassigned: set `.value`.
+    // change redraws that slider, not the whole panel. Never reassigned: set `.value`.
     var settings: FieldTracked<AppSettings>
     var params = FieldTracked(PhysarumParams())
     var tool: Tool = .paint {
@@ -169,7 +169,7 @@ final class SimulationModel {
     private(set) var detectedTempo: Double?
     /// The audio input's peak level (0–1, before gain), refreshed with the readouts.
     /// Kept out of `readouts` so only the level meter redraws as it moves: the
-    /// inspector re-laying out on every readout made the field stutter.
+    /// panels re-laying out on every readout made the field stutter.
     private(set) var audioLevel: Float = 0
     /// The last export, for the status bar's "Show in Finder".
     private(set) var lastSaved: URL?
@@ -534,7 +534,7 @@ final class SimulationModel {
     }
 
     /// Applies a settings file. Board and pool size go through setLifeSize and
-    /// setPoolSize, so they clear the board or actors as the inspector does.
+    /// setPoolSize, so they clear the board or actors as the panels do.
     func loadSettings(from data: Data, name: String) {
         do {
             apply(try SettingsFile.parse(data, poolSizes: poolSizes), name: name)
@@ -794,7 +794,7 @@ final class SimulationModel {
         if detectedTempo != update.tempo { detectedTempo = update.tempo }
         if audioSettings.autoTempo, let tempo = update.tempo {
             let rounded = (tempo * 10).rounded() / 10
-            // Ignore drift under 1%, so the inspector isn't rebuilt every second for a tenth of a BPM.
+            // Ignore drift under 1%, so the Source panel isn't rebuilt every second for a tenth of a BPM.
             if abs(rounded - audioSettings.sweepBPM) > audioSettings.sweepBPM * 0.01 { audioSettings.sweepBPM = rounded }
         }
     }

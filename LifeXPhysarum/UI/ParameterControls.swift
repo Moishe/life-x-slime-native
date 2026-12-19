@@ -5,7 +5,7 @@ import SwiftUI
 ///
 /// `value` is made here, in this view's body, not where the slider is declared:
 /// SwiftUI reads a binding as it's made, and a view that made every slider's
-/// binding (the inspector) would be redrawn whenever any of their settings changed.
+/// binding (a panel) would be redrawn whenever any of their settings changed.
 struct ParameterSlider: View {
     let title: String
     let value: () -> Binding<Double>

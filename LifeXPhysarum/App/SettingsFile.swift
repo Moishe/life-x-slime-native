@@ -19,7 +19,7 @@ enum SettingsFile {
         }
     }
 
-    /// Everything in the inspector except moment-to-moment state (playing).
+    /// Everything in the panels except moment-to-moment state (playing).
     /// The source's settings are nil, and so left out, in a style file.
     private struct Saved: Codable {
         var lifeHz: Double?

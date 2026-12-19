@@ -54,7 +54,7 @@ struct FieldTrackedTests {
     }
 }
 
-/// A slider in the inspector is bound through SwiftUI's Bindable, so one slider's
+/// A slider in a panel is bound through SwiftUI's Bindable, so one slider's
 /// change must not wake the others.
 @Suite(.serialized) struct ModelFieldObservationTests {
     @Test func aBoundFieldChangeWakesOnlyViewsOfThatField() throws {
@@ -70,7 +70,7 @@ struct FieldTrackedTests {
         #expect(model.params.lookDistance == 20)
     }
 
-    /// SwiftUI reads a binding's value as the binding is made, so the inspector,
+    /// SwiftUI reads a binding's value as the binding is made, so a panel,
     /// which makes one for every slider, would come to observe every field. A
     /// slider makes its binding in its own body instead.
     @Test func makingASliderDoesNotObserveItsField() throws {

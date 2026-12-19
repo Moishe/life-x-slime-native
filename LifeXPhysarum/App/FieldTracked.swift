@@ -3,7 +3,7 @@ import Observation
 /// A settings struct held so that each field is observed on its own.
 ///
 /// A view bound to one field (a slider) is redrawn when that field changes, not
-/// when any other does, which keeps a drag in the inspector from redrawing every
+/// when any other does, which keeps a drag in a panel from redrawing every
 /// control in it. Fields are read and written as if on the struct itself
 /// (`settings.palette`); `value` is the whole struct, for settings files. Writing
 /// the whole value (a load, a reset) reaches every field's observers, and writing
