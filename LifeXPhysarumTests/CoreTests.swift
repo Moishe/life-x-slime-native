@@ -164,8 +164,7 @@ private extension Double {
         #expect(MemoryLayout<Actor>.offset(of: \.color) == 32)
         #expect(MemoryLayout<Actor>.offset(of: \.age) == 48)
         #expect(MemoryLayout<Actor>.offset(of: \.rng) == 60)
-        #expect(MemoryLayout<SimParams>.stride == 128)
-        #expect(MemoryLayout<FoodSeed>.stride == 32)
+        #expect(MemoryLayout<SimParams>.stride == 112)
         #expect(MemoryLayout<Counters>.stride == 16)
     }
 
@@ -258,13 +257,6 @@ private extension Double {
         var s = settings
         s.actorsPerBirth = 0
         #expect(birthsToActors([ColoredCell(x: 0, y: 0, paletteIndex: 0)], colors: colors, s, rng: mulberry32(1), maxActors: 100).isEmpty)
-    }
-
-    @Test func makesOneFoodSeedPerDeathInTheOrganismColor() {
-        let seeds = deathsToFoodSeeds([ColoredCell(x: 4, y: 7, paletteIndex: 5)], colors: colors)
-        #expect(seeds.count == 1)
-        #expect(seeds[0].cell == [4, 7])
-        #expect(seeds[0].color == SIMD4(colors[5], 1))
     }
 
     @Test func burstHandsEverythingToTheNextStep() {

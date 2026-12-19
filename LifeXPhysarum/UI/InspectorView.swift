@@ -80,7 +80,7 @@ struct InspectorView: View {
                     Text("\(size) × \(size)").tag(size)
                 }
             }
-            .help("Cells per side, and the camera’s resolution in Camera mode. Changing it starts an empty board and clears the food map")
+            .help("Cells per side, and the camera’s resolution in Camera mode. Changing it starts an empty board")
             Group {
             ParameterSlider(title: "Tick Rate", value: $model.settings.lifeHz, range: 0.25...8, step: 0.25,
                             defaultValue: defaults.lifeHz, unit: "Hz", key: "lifeHz", help: "Life generations per second")
@@ -327,7 +327,7 @@ struct InspectorView: View {
                 Text("Respawn Anywhere").tag(0)
                 Text("Stay Dead").tag(-1)
             }
-            .help("What happens to an actor that dies of old age, exhaustion or leaving the field (always_spawn_from_parent)")
+            .help("What happens to an actor that dies of old age or leaving the field (always_spawn_from_parent)")
             Toggle("Inherit Seed Color", isOn: $model.params.spawnWithSeedColor)
                 .help("Children and actors respawned at a parent start in the parent's original color instead of the color it has picked up from the trail\nspawnWithSeedColor")
             ParameterSlider(title: "Lifespan", value: $model.params.life, range: 1...100_000,

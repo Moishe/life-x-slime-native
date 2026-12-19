@@ -32,8 +32,6 @@ typedef struct {
     float minSpeed;
     float maxSpeed;
     float intensity;
-    float foodSensitivity;
-    float foodExhaustion;
     unsigned int life;
     int alwaysSpawnFromParent;
     float spawnRandomOffset;
@@ -52,8 +50,6 @@ typedef struct {
     unsigned int crowdingLimit;       // 0 = off
     float minValue;                   // 0 = off
     unsigned int spawnWithSeedColor;
-    unsigned int pad1;
-    unsigned int pad2;
 } SimParams;
 
 // GPU counters; the shaders treat each word as an atomic_uint.
@@ -70,20 +66,6 @@ typedef struct {
     float pad0;
     float pad1;
 } FadeParams;
-
-typedef struct {
-    float cellSize;
-    float foodPerDeath;
-    float width;
-    float height;
-} FoodParams;
-
-// One dead Life cell's food deposit.
-typedef struct {
-    simd_float4 color;
-    simd_uint2 cell;
-    simd_uint2 pad;
-} FoodSeed;
 
 // Folds one step's pile counts into the height field.
 typedef struct {

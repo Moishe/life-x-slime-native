@@ -36,7 +36,6 @@ nonisolated struct AudioUpdate: Sendable {
     /// nil when the config doesn't draw the picture.
     var texels: [UInt8]?
     var actors: [Actor] = []
-    var seeds: [FoodSeed] = []
     var litCells = 0
     /// The input's level before gain, 0–1, for the meter.
     var inputLevel: Float = 0
@@ -205,7 +204,6 @@ nonisolated final class AudioProcessor {
                 births = births.filter { rng() < cellRadii[$0.y * size + $0.x] * swept }
             }
             update.actors = birthsToActors(births, config.spawn, rng: rng, maxActors: config.maxActors)
-            update.seeds = deathsToFoodSeeds(deaths)
         }
         return update
     }

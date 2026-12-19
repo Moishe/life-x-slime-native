@@ -25,43 +25,6 @@ kernel void diffuse(constant FadeParams &fade [[buffer(0)]],
     trailOut.write(float4(rgb, 1.0), gid);
 }
 
-struct SeedOut {
-    float4 position [[position]];
-    float4 color;
-};
-
-// One quad (two triangles) per dead Life cell, covering its block of the
-// field. Drawn with additive blending.
-vertex SeedOut food_seed_vertex(constant FoodParams &foodParams [[buffer(0)]],
-                                const device FoodSeed *seeds [[buffer(1)]],
-                                uint vid [[vertex_id]],
-                                uint iid [[instance_id]]) {
-    const float2 corners[6] = {
-        float2(0.0, 0.0), float2(1.0, 0.0), float2(0.0, 1.0),
-        float2(0.0, 1.0), float2(1.0, 0.0), float2(1.0, 1.0),
-    };
-    FoodSeed seed = seeds[iid];
-    float2 p = (float2(seed.cell) + corners[vid]) * foodParams.cellSize;
-    SeedOut out;
-    out.position = field_to_clip(p, foodParams.width, foodParams.height);
-    out.color = float4(seed.color.rgb * foodParams.foodPerDeath, foodParams.foodPerDeath);
-    return out;
-}
-
-fragment float4 food_seed_fragment(SeedOut in [[stage_in]]) {
-    return in.color;
-}
-
-vertex float4 fullscreen_vertex(uint vid [[vertex_id]]) {
-    return float4(fullscreen_corner(vid), 0.0, 1.0);
-}
-
-// Drawn with a reverse-subtract blend, so every channel of the target loses
-// `decrement` (clamped at 0 by the unorm format) without reading the texture.
-fragment float4 food_fade_fragment(constant FadeParams &fade [[buffer(0)]]) {
-    return float4(fade.decrement);
-}
-
 // Writes each alive actor's deposit color into pixel floor(pos) of the trail,
 // replacing what was there. Where several actors share a pixel, one of them wins.
 // Also adds one per actor to pile (one uint per field pixel, row-major), which

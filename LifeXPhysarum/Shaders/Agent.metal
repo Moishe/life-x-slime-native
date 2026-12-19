@@ -6,8 +6,8 @@ constant float MIN_DISTANCE = 5.0;
 // The agent kernel's bindings, passed down to its helpers.
 #define AGENT_ARGS constant SimParams &params, device Actor *actors, device Actor *children, \
     device AtomicCounters &counters, device atomic_uint *density, \
-    texture2d<float, access::read> trail, texture2d<float, access::read> food
-#define AGENT_PASS params, actors, children, counters, density, trail, food
+    texture2d<float, access::read> trail
+#define AGENT_PASS params, actors, children, counters, density, trail
 
 static bool is_out_of_bounds(constant SimParams &params, float2 p) {
     return p.x < 0.0 || p.y < 0.0 || p.x >= params.width || p.y >= params.height;
@@ -80,19 +80,9 @@ static float sense(AGENT_ARGS, Actor a) {
             float t = a.dir + offset;
             float2 look = a.pos + float2(cos(t), sin(t)) * params.lookDistance;
             float dist = hsv_distance(rgb2hsv(load_or_zero(trail, look).rgb), seedHsv);
-            float foodVal = 0.0;
-            if (params.foodSensitivity > 0.0) {
-                float4 f = load_or_zero(food, look);
-                // Most of the field has no food, where foodVal is 0 anyway.
-                if (f.a > 0.0) {
-                    float fd = hsv_distance(rgb2hsv(f.rgb), seedHsv);
-                    foodVal = params.foodSensitivity * f.a * max(0.0, 1.0 - fd);
-                }
-            }
-            float score = dist - foodVal;
-            if (score < minScore) {
+            if (dist < minScore) {
                 newDir = t;
-                minScore = score;
+                minScore = dist;
             }
         }
     }
@@ -138,9 +128,7 @@ static bool step_actor(AGENT_ARGS, uint id) {
         outOfBounds = false;
     }
 
-    float4 foodHere = load_or_zero(food, a.pos);
-    bool exhausted = params.foodExhaustion > 0.0 && foodHere.a >= params.foodExhaustion;
-    if (a.age > a.life || outOfBounds || exhausted) {
+    if (a.age > a.life || outOfBounds) {
         if (params.alwaysSpawnFromParent < 0) {
             a.alive = 0;
             a.rng = rng;
@@ -186,7 +174,6 @@ kernel void agent_step(constant SimParams &params [[buffer(0)]],
                        device AtomicCounters &counters [[buffer(3)]],
                        device atomic_uint *density [[buffer(4)]],
                        texture2d<float, access::read> trail [[texture(0)]],
-                       texture2d<float, access::read> food [[texture(1)]],
                        uint gid [[thread_position_in_grid]]) {
     bool alive = gid < params.poolSize && step_actor(AGENT_PASS, gid);
     // One global atomic per SIMD group instead of one per actor.

@@ -15,7 +15,6 @@ nonisolated final class LifeRunner: @unchecked Sendable {
         var organismCount: Int
         /// From a tick: actors to spawn and food to seed.
         var actors: [Actor] = []
-        var seeds: [FoodSeed] = []
         var isTick = false
     }
 
@@ -123,7 +122,6 @@ nonisolated final class LifeRunner: @unchecked Sendable {
         let result = world.tick()
         var update = snapshot()
         update.actors = birthsToActors(result.births, colors: colors, spawn, rng: random.next, maxActors: maxActors)
-        update.seeds = deathsToFoodSeeds(result.deaths, colors: colors)
         update.isTick = true
         return update
     }

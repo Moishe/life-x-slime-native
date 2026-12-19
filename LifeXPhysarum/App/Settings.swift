@@ -52,9 +52,6 @@ struct PhysarumParams: Equatable, Codable {
     var intensity = 0.37
     /// Floor on an actor's color brightness after each step's blend (0 = off).
     var minValue = 0.0
-    var foodPerDeath = 0.5
-    var foodExhaustion = 0.0
-    var foodSensitivity = 0.1
     var life = 20000
     var alwaysSpawnFromParent = 1
     var spawnRandomOffset = 1.0
@@ -75,8 +72,6 @@ struct PhysarumParams: Equatable, Codable {
     /// Fade the trail every this many steps, independently of blurring. Not in
     /// the web version, which fades only on blur steps.
     var fadeInterval = 1
-    var foodFadeDecrement = 0.002
-    var foodFadeInterval = 1
     var wrapBounds = true
     var rngSeed = 1
 }
@@ -104,8 +99,6 @@ extension SimParams {
             minSpeed: Float(p.minSpeed),
             maxSpeed: Float(p.maxSpeed),
             intensity: Float(p.intensity),
-            foodSensitivity: Float(p.foodSensitivity),
-            foodExhaustion: Float(p.foodExhaustion),
             life: UInt32(clamping: p.life),
             alwaysSpawnFromParent: Int32(clamping: p.alwaysSpawnFromParent),
             spawnRandomOffset: Float(p.spawnRandomOffset),
@@ -123,9 +116,7 @@ extension SimParams {
             spawnCount: UInt32(frame.spawnCount),
             crowdingLimit: UInt32(clamping: p.crowdingLimit),
             minValue: Float(p.minValue),
-            spawnWithSeedColor: p.spawnWithSeedColor ? 1 : 0,
-            pad1: 0,
-            pad2: 0
+            spawnWithSeedColor: p.spawnWithSeedColor ? 1 : 0
         )
     }
 }

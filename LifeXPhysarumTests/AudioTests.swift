@@ -268,16 +268,6 @@ let rainbow4: [SIMD3<Float>] = [SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, 0, 1), 
         #expect(first.litCells >= 16)
         #expect(first.actors.count == first.litCells * 2)
         #expect(second.litCells == first.litCells)
-        #expect(second.seeds.isEmpty)
-    }
-
-    @Test func cellsThatGoDarkLeaveFoodOnce() {
-        let processor = AudioProcessor(seed: 1)
-        let lit = processor.process(sine(400, amplitude: 0.8), sampleRate: 48_000, dt: 1 / 30, config())
-        let dark = processor.process(silence, sampleRate: 48_000, dt: 1 / 30, config())
-        #expect(dark.litCells == 0 && dark.actors.isEmpty)
-        #expect(dark.seeds.count == lit.litCells)
-        #expect(processor.process(silence, sampleRate: 48_000, dt: 1 / 30, config()).seeds.isEmpty)
     }
 
     @Test func theDrawingFadesBehindItself() {
@@ -296,11 +286,10 @@ let rainbow4: [SIMD3<Float>] = [SIMD3(1, 0, 0), SIMD3(0, 1, 0), SIMD3(0, 0, 1), 
         let a = drawn.process(sine(400, amplitude: 0.8), sampleRate: 48_000, dt: 1 / 30, config())
         let b = skipped.process(sine(400, amplitude: 0.8), sampleRate: 48_000, dt: 1 / 30, hidden)
         #expect(b.texels == nil && a.texels != nil)
-        #expect(b.litCells == a.litCells && b.actors.count == a.actors.count && b.seeds.count == a.seeds.count)
+        #expect(b.litCells == a.litCells && b.actors.count == a.actors.count)
         // Drawn again after silence, it shows nothing left over from the skipped frame.
         let after = skipped.process(silence, sampleRate: 48_000, dt: 1 / 30, config())
         #expect(after.texels!.allSatisfy { $0 == 0 })
-        #expect(after.seeds.count == a.litCells) // the skipped frame's cells still leave food
     }
 
     @Test func pausedSoundIsDrawnButSpawnsNothing() {

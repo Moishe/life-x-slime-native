@@ -24,7 +24,7 @@ import Testing
         }
     }
 
-    @Test func ticksOffTheMainThreadAndDeliversSpawnsAndFood() async {
+    @Test func ticksOffTheMainThreadAndDeliversSpawns() async {
         let collector = Collector()
         let runner = LifeRunner(size: 64, seed: 1) { collector.receive($0) }
         runner.edit { $0.place(Pattern.named("blinker")!, x: 10, y: 10, quarterTurns: 0) }
@@ -33,7 +33,6 @@ import Testing
         let tick = collector.updates[1]
         #expect(tick.isTick)
         #expect(tick.actors.count == 2 * 4) // a blinker has 2 births per generation
-        #expect(tick.seeds.count == 2)
         #expect(tick.organismCount == 1)
         #expect(collector.updates.map(\.sequence) == [1, 2])
         #expect(tick.texels.count == 64 * 64 * 4)
@@ -76,7 +75,6 @@ import Testing
         #expect(Array(redrawn.texels[o..<o + 4]) == [255, 255, 255, 255])
         let tick = runner.tickNow(spawn: spawn, maxActors: 1000)
         #expect(tick.actors.allSatisfy { $0.seed == SIMD4(white, 1) })
-        #expect(tick.seeds.allSatisfy { $0.color == SIMD4(white, 1) })
     }
 
     @Test func tickNowFinishesBeforeReturningAndResizeStartsANewEpoch() async {

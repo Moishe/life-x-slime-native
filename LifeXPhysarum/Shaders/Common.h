@@ -104,9 +104,4 @@ inline float2 fullscreen_corner(uint vid) {
     return corners[vid];
 }
 
-// Field pixel coordinates (y down) to clip space (y up).
-inline float4 field_to_clip(float2 p, float width, float height) {
-    return float4(p.x / width * 2.0 - 1.0, 1.0 - p.y / height * 2.0, 0.0, 1.0);
-}
-
 #endif

@@ -5,7 +5,7 @@ nonisolated struct SpawnSettings: Sendable {
     var life: UInt32
 }
 
-/// A cell that releases actors (a birth) or leaves food (a death), in its color.
+/// A cell that releases actors, in its color.
 /// Life's cells take their organism's palette color; the camera's, the scene's.
 nonisolated struct SeedCell: Equatable {
     var x: Int
@@ -22,10 +22,6 @@ extension ColoredCell {
 nonisolated func birthsToActors(_ births: [ColoredCell], colors: [SIMD3<Float>], _ settings: SpawnSettings,
                                 rng: Rng, maxActors: Int) -> [Actor] {
     birthsToActors(births.map { $0.seedCell(colors) }, settings, rng: rng, maxActors: maxActors)
-}
-
-nonisolated func deathsToFoodSeeds(_ deaths: [ColoredCell], colors: [SIMD3<Float>]) -> [FoodSeed] {
-    deathsToFoodSeeds(deaths.map { $0.seedCell(colors) })
 }
 
 /// Turns Life births into Physarum actors placed randomly inside each newborn
@@ -64,12 +60,6 @@ nonisolated func birthsToActors(_ births: [SeedCell], _ settings: SpawnSettings,
         }
     }
     return Array(actors.prefix(maxActors))
-}
-
-nonisolated func deathsToFoodSeeds(_ deaths: [SeedCell]) -> [FoodSeed] {
-    deaths.map { d in
-        FoodSeed(color: SIMD4(d.color, 1), cell: SIMD2(UInt32(d.x), UInt32(d.y)), pad: .zero)
-    }
 }
 
 nonisolated enum SpawnMode: String, CaseIterable, Identifiable {

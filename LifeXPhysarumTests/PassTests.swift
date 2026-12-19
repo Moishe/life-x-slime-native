@@ -5,15 +5,13 @@ import Testing
 
 private let W = 64
 
-/// Deterministic baseline: no randomness in turning, no reproduction, no food.
+/// Deterministic baseline: no randomness in turning, no reproduction.
 /// Sensor geometry is pinned (3 slices, 1 radian, distance 10) because the
 /// sensing tests place pixels at those sensor positions.
 private func baseParams(_ configure: (inout PhysarumParams) -> Void = { _ in }) -> PhysarumParams {
     var p = PhysarumParams()
     p.directionRandomization = 0
     p.spawnProbability = 0
-    p.foodSensitivity = 0
-    p.foodExhaustion = 0
     p.minSpeed = 0
     p.maxSpeed = 0
     p.alwaysSpawnFromParent = -1
@@ -31,7 +29,7 @@ private struct AgentResult {
 }
 
 private func runAgent(
-    _ actors: [Actor], trail: [UInt8]? = nil, food: [UInt8]? = nil, maxChildren: Int = 8,
+    _ actors: [Actor], trail: [UInt8]? = nil, maxChildren: Int = 8,
     _ configure: (inout PhysarumParams) -> Void = { _ in }
 ) -> AgentResult {
     let passes = PhysarumPasses(context: gpu)
@@ -41,11 +39,10 @@ private func runAgent(
     let children = makeBuffer([Actor](), minimumCount: maxChildren)
     let counterBuffer = countersBuffer()
     let trailTexture = texture(W, trail ?? solidTexels(W, W, [0, 0, 0, 0]))
-    let foodTexture = texture(W, food ?? solidTexels(W, W, [0, 0, 0, 0]))
     let density = makeBuffer([UInt32](repeating: 0, count: W * W))
     run {
         passes.encodeAgents($0, params: params, actors: actorBuffer, children: children,
-                            counters: counterBuffer, density: density, trail: trailTexture, food: foodTexture)
+                            counters: counterBuffer, density: density, trail: trailTexture)
     }
     return AgentResult(
         actors: read(actorBuffer, as: Actor.self, count: actors.count),
@@ -167,20 +164,6 @@ private func seedPickingOtherParent(_ pool: Int) -> UInt32 {
         #expect(a.seed.x == 1 && a.seed.y == 0 && a.seed.z == 0)
         #expect(a.pos.x >= 0 && a.pos.x < Float(W) && a.pos.y >= 0 && a.pos.y < Float(W))
     }
-
-    @Test func diesOfExhaustionOnlyWhenFoodAlphaReachesTheThreshold() {
-        var food = solidTexels(W, W, [0, 0, 0, 0])
-        setPixel(&food, W, 10, 10, [255, 0, 0, 255])
-        setPixel(&food, W, 20, 20, [255, 0, 0, 128])
-        let r = runAgent([actor(x: 10.5, y: 10.5), actor(x: 20.5, y: 20.5)], food: food) { $0.foodExhaustion = 1 }
-        #expect(r.actors[0].alive == 0)
-        #expect(r.actors[1].alive == 1)
-    }
-
-    @Test func neverDiesOfExhaustionWhenTheThresholdIs0() {
-        let r = runAgent([actor(x: 10.5, y: 10.5)], food: solidTexels(W, W, [255, 0, 0, 255])) { $0.foodExhaustion = 0 }
-        #expect(r.actors[0].alive == 1)
-    }
 }
 
 @Suite(.serialized) struct AgentSensingTests {
@@ -194,16 +177,6 @@ private func seedPickingOtherParent(_ pool: Int) -> UInt32 {
         setPixel(&trail, W, px, py, [255, 0, 0, 255])
         let r = runAgent([actor()], trail: trail) { $0.directionMomentum = 0 }
         #expect(isClose(r.actors[0].dir, 2.0 / 3, 1e-4))
-    }
-
-    @Test func prefersFoodOfItsOwnHue() {
-        var food = solidTexels(W, W, [0, 0, 0, 0])
-        let (rx, ry) = sensorPixel(-1.0 / 3)
-        let (gx, gy) = sensorPixel(1.0 / 3)
-        setPixel(&food, W, rx, ry, [255, 0, 0, 255])
-        setPixel(&food, W, gx, gy, [0, 255, 0, 255])
-        let r = runAgent([actor()], food: food) { $0.directionMomentum = 0; $0.foodSensitivity = 1 }
-        #expect(isClose(r.actors[0].dir, -1.0 / 3, 1e-4))
     }
 
     @Test func keepsItsHeadingWhenNothingDistinguishesTheSensors() {
@@ -340,42 +313,6 @@ private func seedPickingOtherParent(_ pool: Int) -> UInt32 {
         // The corner sees 4 of 9 neighbours plus the weighted center: (4 + 1) / 10 = 0.5
         #expect(near(out.pixel(0, 0), [128, 128, 128, 255]))
         #expect(near(out.pixel(30, 30), [255, 255, 255, 255]))
-    }
-}
-
-@Suite(.serialized) struct FoodTests {
-    func seed(_ seeds: [FoodSeed]) -> RGBAImage {
-        let passes = PhysarumPasses(context: gpu)
-        let target = texture(W, solidTexels(W, W, [0, 0, 0, 0]))
-        let buffer = makeBuffer(seeds)
-        run { passes.encodeFood($0, target: target, seeds: buffer, seedCount: seeds.count,
-                                foodParams: FoodParams(cellSize: 16, foodPerDeath: 0.5, width: Float(W), height: Float(W)), fade: nil) }
-        return readTexture(target)
-    }
-
-    func foodSeed(_ x: UInt32, _ y: UInt32, _ rgb: SIMD3<Float>) -> FoodSeed {
-        FoodSeed(color: SIMD4(rgb, 1), cell: [x, y], pad: .zero)
-    }
-
-    @Test func addsColorTimesFoodPerDeathOverExactlyTheCellBlock() {
-        let out = seed([foodSeed(1, 2, [1, 0, 0])])
-        #expect(near(out.pixel(16, 32), [128, 0, 0, 128]))
-        #expect(near(out.pixel(31, 47), [128, 0, 0, 128]))
-        for (x, y) in [(15, 32), (32, 32), (16, 31), (16, 48)] { #expect(out.pixel(x, y) == [0, 0, 0, 0]) }
-    }
-
-    @Test func accumulatesAdditively() {
-        let out = seed([foodSeed(0, 0, [0, 1, 0]), foodSeed(0, 0, [0, 1, 0])])
-        #expect(near(out.pixel(3, 3), [0, 255, 0, 255]))
-    }
-
-    @Test func fadeSubtractsTheDecrementFromEveryChannel() {
-        let passes = PhysarumPasses(context: gpu)
-        let target = texture(W, solidTexels(W, W, [100, 50, 0, 200]))
-        let empty = makeBuffer([FoodSeed](), minimumCount: 1)
-        run { passes.encodeFood($0, target: target, seeds: empty, seedCount: 0, foodParams: FoodParams(),
-                                fade: FadeParams(decrement: 0.02, blurMultiplier: 0, pad0: 0, pad1: 0)) }
-        #expect(near(readTexture(target).pixel(7, 7), [95, 45, 0, 195]))
     }
 }
 

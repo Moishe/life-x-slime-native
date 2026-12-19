@@ -23,7 +23,7 @@ import Testing
         #expect(settings["palette"] as? String == "rainbow" && settings["colorCount"] as? Int == 8)
         #expect(settings["spawnMode"] as? String == "trickle")
         let physarum = json["physarum"] as! [String: Any]
-        #expect(physarum.count == 32)
+        #expect(physarum.count == 27)
         #expect(physarum["minValue"] as? Double == 0 && physarum["crowdingLimit"] as? Int == 0)
         #expect(physarum["spawnWithSeedColor"] as? Bool == false)
         #expect(physarum["lookRadians"] as? Double == 1.31)
@@ -151,7 +151,7 @@ import Testing
         """
         let loaded = try SettingsFile.parse(Data(web.utf8), poolSizes: poolSizes)
         #expect(loaded.warnings.isEmpty)
-        #expect(loaded.settingKeys.count == 8 && loaded.physarumKeys.count == 28)
+        #expect(loaded.settingKeys.count == 8 && loaded.physarumKeys.count == 23)
         #expect(loaded.applied(to: PhysarumParams()) == PhysarumParams())
     }
 
@@ -194,6 +194,30 @@ import Testing
         let s = loaded.applied(to: AppSettings())
         #expect(s.relief == 0.7 && s.reliefHeight == 16 && s.lightAngle == 2.5 && s.lightElevation == 0.3)
         #expect(s.heightGain == 0.15 && s.heightDecay == 0.05)
+    }
+
+    @Test func ignoresFoodKeysWithoutWarning() throws {
+        let json = """
+        {"version": 1, "settings": {"lifeHz": 12},
+         "physarum": {"lookDistance": 9, "foodPerDeath": 0.5, "foodExhaustion": 0, "foodSensitivity": "x",
+                      "foodFadeDecrement": 0.002, "foodFadeInterval": 1}}
+        """
+        let loaded = try SettingsFile.parse(Data(json.utf8), poolSizes: [1 << 20])
+        #expect(loaded.warnings.isEmpty)
+        #expect(loaded.physarumKeys == ["lookDistance"])
+        #expect(loaded.applied(to: PhysarumParams()).lookDistance == 9)
+        #expect(loaded.applied(to: AppSettings()).lifeHz == 12)
+    }
+
+    @Test func aFoodKeyAmongTheAppSettingsStillWarns() throws {
+        let json = #"{"version": 1, "settings": {"foodPerDeath": 1}, "physarum": {}}"#
+        let loaded = try SettingsFile.parse(Data(json.utf8), poolSizes: [1 << 20])
+        #expect(loaded.warnings == [#"Ignored unknown setting "foodPerDeath"."#])
+    }
+
+    @Test func savedFilesHaveNoFoodKeys() throws {
+        let data = try SettingsFile.serialize(AppSettings(), PhysarumParams())
+        #expect(!String(decoding: data, as: UTF8.self).localizedCaseInsensitiveContains("food"))
     }
 }
 

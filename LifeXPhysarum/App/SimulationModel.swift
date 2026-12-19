@@ -169,7 +169,6 @@ final class SimulationModel {
     @ObservationIgnored private var lifeClock = FixedStepClock(hz: 1, maxStepsPerAdvance: 1)
     @ObservationIgnored private var physClock = FixedStepClock(hz: physarumHz, maxStepsPerAdvance: 4)
     @ObservationIgnored private var recordingLifeTicker = StepTicker()
-    @ObservationIgnored private var pendingSeeds: [FoodSeed] = []
     // Which Life board updates belong to, and the newest board image shown.
     @ObservationIgnored private var lifeEpoch = 0
     @ObservationIgnored private var lastLifeSequence = 0
@@ -203,7 +202,7 @@ final class SimulationModel {
         self.poolSizes = poolSizes
         compositor = Compositor(context: context, gridSize: initial.lifeSize)
         sim = PhysarumSim(context: context, width: fieldSize, height: fieldSize,
-                          poolSize: initial.poolSize, cellSize: cellSize(forLifeSize: initial.lifeSize))
+                          poolSize: initial.poolSize)
         compositor.setHeight(sim.heightField, fieldWidth: fieldSize, fieldHeight: fieldSize)
         compositor.relief = initial.reliefSettings
         scheduler = SpawnScheduler(maxQueued: initial.poolSize)
@@ -314,7 +313,7 @@ final class SimulationModel {
 
     private var stepsPerLifeTick: Int { max(1, Int((physarumHz / settings.lifeHz).rounded())) }
 
-    /// One Life generation. It runs on Life's queue; its spawns and food are
+    /// One Life generation. It runs on Life's queue; its spawns are
     /// queued for the Physarum steps after it arrives.
     func lifeTick() {
         life.tick(spawn: spawnSettings, maxActors: settings.poolSize)
@@ -325,12 +324,11 @@ final class SimulationModel {
                       minSpeed: Float(params.minSpeed), life: UInt32(clamping: params.life))
     }
 
-    /// Takes in a change to the Life board: its new image, and a tick's spawns and food.
+    /// Takes in a change to the Life board: its new image, and a tick's spawns.
     private func apply(_ update: LifeRunner.Update) {
         guard update.epoch == lifeEpoch, update.gridSize == compositor.gridSize else { return }
         if update.isTick {
             scheduler.enqueue(update.actors, stepsUntilNextTick: stepsPerLifeTick)
-            pendingSeeds.append(contentsOf: update.seeds)
         }
         guard update.sequence > lastLifeSequence else { return }
         lastLifeSequence = update.sequence
@@ -345,11 +343,8 @@ final class SimulationModel {
         sim.heightGain = settings.heightGain
         sim.heightDecay = settings.heightDecay
         let spawns = scheduler.takeForStep(limit: sim.maxSpawnsPerStep)
-        let seedCount = min(pendingSeeds.count, sim.maxFoodSeedsPerStep)
-        let seeds = Array(pendingSeeds.prefix(seedCount))
-        pendingSeeds.removeFirst(seedCount)
-        // Counts are capped above, so this never throws.
-        try? sim.step(spawns: spawns, seeds: seeds)
+        // The count is capped above, so this never throws.
+        try? sim.step(spawns: spawns)
         physSteps.add()
         lifeInserts.add(spawns.count)
     }
@@ -451,15 +446,12 @@ final class SimulationModel {
 
     // MARK: Structural changes
 
-    /// Starts an empty board at the new size. The food map and pending food are
-    /// cleared because they are laid out in the old cell blocks; actors and trail stay.
+    /// Starts an empty board at the new size; actors and trail stay.
     func setLifeSize(_ lifeSize: Int) {
         guard lifeSize != compositor.gridSize else { return }
         settings.lifeSize = lifeSize
         lifeEpoch += 1
         life.resize(lifeSize)
-        sim.setCellSize(cellSize(forLifeSize: lifeSize))
-        pendingSeeds = []
         compositor.setGridSize(lifeSize)
         hover = nil
     }
@@ -588,12 +580,11 @@ final class SimulationModel {
                      trigger: cameraSettings.trigger, edgeThreshold: Float(cameraSettings.edgeThreshold))
     }
 
-    /// Takes in a processed camera frame: its image, and its spawns and food.
+    /// Takes in a processed camera frame: its image, and its spawns.
     private func receive(_ update: CameraUpdate) {
         guard source == .camera, update.gridSize == compositor.gridSize else { return }
         // Frames arrive about as often as Physarum steps, so each frame's spawns go on the next step.
         scheduler.enqueue(update.actors, stepsUntilNextTick: 1)
-        pendingSeeds.append(contentsOf: update.seeds)
         compositor.setLife(update.texels)
         movingCells = update.movingCells
     }
@@ -667,11 +658,10 @@ final class SimulationModel {
                     sweepBPM: audioSettings.sweepBPM, spawn: spawnSettings, maxActors: settings.poolSize, seeding: settings.playing)
     }
 
-    /// Takes in a processed moment of sound: its drawing, and its spawns and food.
+    /// Takes in a processed moment of sound: its drawing, and its spawns.
     private func receive(_ update: AudioUpdate) {
         guard source == .audio, update.gridSize == compositor.gridSize else { return }
         scheduler.enqueue(update.actors, stepsUntilNextTick: 1)
-        pendingSeeds.append(contentsOf: update.seeds)
         if let texels = update.texels { compositor.setLife(texels) }
         sweep = update.sweep.map { ($0.angle, $0.turnsPerSecond, CACurrentMediaTime()) }
         movingCells = update.litCells
@@ -771,8 +761,6 @@ final class SimulationModel {
         source = .audio
         clearActors()
         clearTrail()
-        sim.clearFood()
-        pendingSeeds = []
         let processor = AudioProcessor(seed: params.rngSeed)
         let total = audio.frameCount
         var frame = 0

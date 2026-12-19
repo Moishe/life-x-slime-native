@@ -191,7 +191,7 @@ import Testing
         return (still, CameraFrame(size: 4, rgba: moved))
     }
 
-    @Test func turnsMotionIntoActorsAndFoodAndPassesTheImageOn() {
+    @Test func turnsMotionIntoActorsAndPassesTheImageOn() {
         let processor = CameraProcessor(seed: 1)
         let config = CameraConfig(gridSize: 4, mirrored: true, threshold: 0.1, colors: .vivid, spawn: spawn, maxActors: 1000, seeding: true)
         let (still, moved) = frames()
@@ -200,7 +200,6 @@ import Testing
         #expect(update.actors.count == 3 && update.movingCells == 1)
         #expect(update.actors.allSatisfy { $0.pos.x >= 32 && $0.pos.x < 64 && $0.pos.y >= 32 && $0.pos.y < 64 })
         #expect(update.texels == moved.rgba && update.gridSize == 4)
-        #expect(processor.process(moved, config).seeds.count == 1)
     }
 
     @Test func whilePausedTracksMotionButSpawnsNothing() {
@@ -209,7 +208,7 @@ import Testing
         let (still, moved) = frames()
         _ = processor.process(still, config)
         let paused = processor.process(moved, config)
-        #expect(paused.actors.isEmpty && paused.seeds.isEmpty && paused.movingCells == 1)
+        #expect(paused.actors.isEmpty && paused.movingCells == 1)
         config.seeding = true
         // The paused motion is already in the baseline, so resuming doesn't replay it.
         #expect(processor.process(moved, config).actors.isEmpty)

@@ -73,8 +73,8 @@ enum SettingsFile {
         }
 
         var loaded = LoadedSettings()
-        loaded.settings = readSection(settings, fields: settingsFields, warnings: &loaded.warnings)
-        loaded.physarum = readSection(physarum, fields: physarumFields, warnings: &loaded.warnings)
+        loaded.settings = readSection(settings, fields: settingsFields, ignoring: [], warnings: &loaded.warnings)
+        loaded.physarum = readSection(physarum, fields: physarumFields, ignoring: foodKeys, warnings: &loaded.warnings)
 
         // Files without fadeInterval (the web version's) fade only on blur steps.
         if physarum["fadeInterval"] == nil, let i = loaded.physarum.firstIndex(where: { $0.key == "blurInterval" }) {
@@ -154,9 +154,6 @@ enum SettingsFile {
         number("maxSpeed", \.maxSpeed),
         number("intensity", \.intensity),
         number("minValue", \.minValue),
-        number("foodPerDeath", \.foodPerDeath),
-        number("foodExhaustion", \.foodExhaustion),
-        number("foodSensitivity", \.foodSensitivity),
         integer("life", \.life),
         integer("alwaysSpawnFromParent", \.alwaysSpawnFromParent),
         number("spawnRandomOffset", \.spawnRandomOffset),
@@ -173,15 +170,20 @@ enum SettingsFile {
         number("blurMultiplier", \.blurMultiplier),
         integer("blurInterval", \.blurInterval),
         integer("fadeInterval", \.fadeInterval),
-        number("foodFadeDecrement", \.foodFadeDecrement),
-        integer("foodFadeInterval", \.foodFadeInterval),
         bool("wrapBounds", \.wrapBounds),
         integer("rngSeed", \.rngSeed),
     ]
 
-    /// Known keys in field order, then unknown keys alphabetically.
+    /// Food parameters in files from older versions and the web version. They are
+    /// skipped without a warning, whatever they hold.
+    private static let foodKeys: Set<String> = [
+        "foodPerDeath", "foodExhaustion", "foodSensitivity", "foodFadeDecrement", "foodFadeInterval",
+    ]
+
+    /// Known keys in field order, then unknown keys alphabetically. Keys in
+    /// `ignoring` are skipped without a warning.
     private static func readSection<Root>(
-        _ section: [String: Any], fields: [Field<Root>], warnings: inout [String]
+        _ section: [String: Any], fields: [Field<Root>], ignoring: Set<String>, warnings: inout [String]
     ) -> [(key: String, apply: (inout Root) -> Void)] {
         var out: [(key: String, apply: (inout Root) -> Void)] = []
         for field in fields {
@@ -193,7 +195,7 @@ enum SettingsFile {
             }
         }
         let known = Set(fields.map(\.key))
-        for key in section.keys.sorted() where !known.contains(key) {
+        for key in section.keys.sorted() where !known.contains(key) && !ignoring.contains(key) {
             warnings.append("Ignored unknown setting \"\(key)\".")
         }
         return out

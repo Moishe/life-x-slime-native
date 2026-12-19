@@ -10,14 +10,13 @@ struct CounterValues: Equatable, Sendable {
 
 /// Owns the Physarum GPU state and runs one step at a time.
 ///
-/// Pass order per step, as in Particles: diffuse/fade the trail, seed and fade
-/// the food, move/sense/turn the actors, insert Life spawns and children into
+/// Pass order per step, as in Particles: diffuse/fade the trail,
+/// move/sense/turn the actors, insert Life spawns and children into
 /// the ring, deposit every actor into the trail, then fold the step's actor
 /// pile into the height field.
 final class PhysarumSim {
     enum StepError: Error, Equatable {
         case tooManySpawns(max: Int)
-        case tooManyFoodSeeds(max: Int)
     }
 
     static let maxSpawnsPerStepCap = 65536
@@ -32,14 +31,12 @@ final class PhysarumSim {
     let width: Int
     let height: Int
     private(set) var poolSize = 0
-    private(set) var cellSize = 0
 
     private let context: MetalContext
     private let passes: PhysarumPasses
 
     private var trailA: MTLTexture
     private var trailB: MTLTexture
-    let foodTexture: MTLTexture
 
     private var actors: MTLBuffer!
     private var children: MTLBuffer!
@@ -54,7 +51,6 @@ final class PhysarumSim {
     /// Per-frame-in-flight upload and readback buffers, reused round-robin.
     private struct Frame {
         var spawns: MTLBuffer
-        var seeds: MTLBuffer
         let readback: MTLBuffer
     }
     private var frames: [Frame]
@@ -62,7 +58,7 @@ final class PhysarumSim {
     private var stepIndex = 0
     private let latest = LatestCounters()
 
-    init(context: MetalContext, width: Int, height: Int, poolSize: Int, cellSize: Int) {
+    init(context: MetalContext, width: Int, height: Int, poolSize: Int) {
         self.context = context
         self.width = width
         self.height = height
@@ -70,7 +66,6 @@ final class PhysarumSim {
 
         trailA = context.makeFieldTexture(width: width, height: height, label: "trail A")
         trailB = context.makeFieldTexture(width: width, height: height, label: "trail B")
-        foodTexture = context.makeFieldTexture(width: width, height: height, label: "food")
         counters = context.makeBuffer(length: MemoryLayout<Counters>.stride, label: "counters")
         density = context.makeBuffer(length: width * height * MemoryLayout<UInt32>.stride, label: "density")
         pile = context.makeBuffer(length: width * height * MemoryLayout<UInt32>.stride, label: "pile")
@@ -78,14 +73,12 @@ final class PhysarumSim {
         frames = (0..<Self.framesInFlight).map { i in
             Frame(
                 spawns: context.makeBuffer(length: 0, label: "spawns \(i)"),
-                seeds: context.makeBuffer(length: 0, label: "food seeds \(i)"),
                 readback: context.makeBuffer(length: MemoryLayout<Counters>.stride, label: "counters readback \(i)")
             )
         }
 
         clearTrail()
         allocatePool(poolSize)
-        setCellSize(cellSize)
     }
 
     /// The latest trail.
@@ -96,21 +89,16 @@ final class PhysarumSim {
     /// Life spawns per step are capped so a step never inserts more than poolSize actors.
     var maxSpawnsPerStep: Int { min(poolSize - maxChildren, Self.maxSpawnsPerStepCap) }
 
-    /// One food seed per Life cell, so a tick's deaths always fit in one step.
-    var maxFoodSeedsPerStep: Int { (width / cellSize) * (height / cellSize) }
-
     /// Counters as of the most recently completed step (never blocks).
     var latestCounters: CounterValues { latest.value }
 
-    func step<Spawns: Collection<Actor>>(spawns: Spawns, seeds: [FoodSeed]) throws(StepError) {
+    func step<Spawns: Collection<Actor>>(spawns: Spawns) throws(StepError) {
         guard spawns.count <= maxSpawnsPerStep else { throw .tooManySpawns(max: maxSpawnsPerStep) }
-        guard seeds.count <= maxFoodSeedsPerStep else { throw .tooManyFoodSeeds(max: maxFoodSeedsPerStep) }
         let p = params
 
         inFlight.wait()
         let slot = stepIndex % Self.framesInFlight
         upload(spawns, into: &frames[slot].spawns, label: "spawns \(slot)")
-        upload(seeds, into: &frames[slot].seeds, label: "food seeds \(slot)")
         let frame = frames[slot]
 
         let simParams = SimParams(p, SimFrame(
@@ -137,15 +125,8 @@ final class PhysarumSim {
         }
         let current = diffuse ? trailB : trailA
 
-        let fadeFood = stepIndex % max(1, p.foodFadeInterval) == 0
-        passes.encodeFood(
-            commandBuffer, target: foodTexture, seeds: frame.seeds, seedCount: seeds.count,
-            foodParams: FoodParams(cellSize: Float(cellSize), foodPerDeath: Float(p.foodPerDeath),
-                                   width: Float(width), height: Float(height)),
-            fade: fadeFood ? FadeParams(decrement: Float(p.foodFadeDecrement), blurMultiplier: 0, pad0: 0, pad1: 0) : nil)
-
         passes.encodeAgents(commandBuffer, params: simParams, actors: actors, children: children,
-                            counters: counters, density: density, trail: current, food: foodTexture)
+                            counters: counters, density: density, trail: current)
         passes.encodeInject(commandBuffer, params: simParams, actors: actors, spawns: frame.spawns,
                             children: children, counters: counters)
         passes.encodeDeposit(commandBuffer, params: simParams, actors: actors, target: current, pile: pile)
@@ -169,13 +150,6 @@ final class PhysarumSim {
 
         if diffuse { swap(&trailA, &trailB) }
         stepIndex += 1
-    }
-
-    /// Follows a Life board size change: the food map is laid out in the old
-    /// cell blocks, so it is cleared.
-    func setCellSize(_ cellSize: Int) {
-        self.cellSize = cellSize
-        clearFood()
     }
 
     /// Reallocates the actor pool. Every actor and counter starts at zero.
@@ -202,10 +176,6 @@ final class PhysarumSim {
         blit.fill(buffer: heightField, range: 0..<heightField.length, value: 0)
         blit.endEncoding()
         commandBuffer.commit()
-    }
-
-    func clearFood() {
-        clear([foodTexture], to: MTLClearColor(red: 0, green: 0, blue: 0, alpha: 0))
     }
 
     /// Reads the counters after every submitted step has finished. Blocks; for tests.

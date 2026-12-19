@@ -21,7 +21,6 @@ nonisolated struct CameraUpdate: Sendable {
     /// The image, shown in place of the Life layer.
     var texels: [UInt8]
     var actors: [Actor] = []
-    var seeds: [FoodSeed] = []
     var movingCells = 0
 }
 
@@ -60,7 +59,6 @@ nonisolated final class CameraProcessor {
         var update = CameraUpdate(gridSize: frame.size, texels: frame.rgba, movingCells: motion.movingCells)
         if config.seeding {
             update.actors = birthsToActors(motion.births, config.spawn, rng: rng, maxActors: config.maxActors)
-            update.seeds = deathsToFoodSeeds(motion.deaths)
         }
         return update
     }
