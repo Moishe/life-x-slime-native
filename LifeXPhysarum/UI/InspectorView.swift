@@ -98,7 +98,7 @@ struct InspectorView: View {
                     Text(palette.title).tag(palette.name)
                 }
             }
-            .help("The colors organisms wear, and so the colors of the actors they release and the food they leave. With the camera’s Colors set to Palette, the colors camera cells are matched to; in Audio mode, the colors sound is drawn in\npalette")
+            .help("The colors organisms wear, and so the colors of the actors they release. With the camera’s Colors set to Palette, the colors camera cells are matched to; in Audio mode, the colors sound is drawn in\npalette")
             ParameterSlider(title: "Color Count", value: $model.settings.colorCount, range: 1...maxColors,
                             defaultValue: defaults.colorCount, key: "colorCount",
                             help: "How many colors organisms wear. Fewer than the palette has picks evenly among them; more blends between neighbors. Audio always uses 12, one per note")
@@ -185,7 +185,7 @@ struct InspectorView: View {
                 Text("Spectrum").tag(AudioStyle.spectrum)
                 Text("Radial").tag(AudioStyle.radial)
             }
-            .help("Waveform: an oscilloscope trace across the field. Ring: the trace wrapped around a circle. Spectrum: loudness by pitch, low notes on the left. Radial: pitch as distance from the center, swept around like radar, the left and right channels on arms half a turn apart. Every lit cell releases actors; cells that go dark leave food")
+            .help("Waveform: an oscilloscope trace across the field. Ring: the trace wrapped around a circle. Spectrum: loudness by pitch, low notes on the left. Radial: pitch as distance from the center, swept around like radar, the left and right channels on arms half a turn apart. Every lit cell releases actors")
             Picker("Colors", selection: $model.audioSettings.colors) {
                 Text("Pitch").tag(AudioColors.pitch)
                 Text("Loudness").tag(AudioColors.loudness)

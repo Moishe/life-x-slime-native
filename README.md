@@ -28,26 +28,26 @@ The project uses Xcode 26 synchronized folders: new files under `LifeXPhysarum/`
   **R** rotates the pattern 90°.
 - **Inspector** (⌥⌘I): every setting, in collapsible sections. Hover a control for what it
   does and its name in settings files and Particles; right-click to reset it to its default.
-- **Toolbar:** seed from Life, the camera or audio, play/pause, step, random fill, clear, trail/food
-  view, record, inspector.
+- **Toolbar:** seed from Life, the camera or audio, play/pause, step, random fill, clear,
+  record, inspector.
 - **Relief:** the Relief section shades the Physarum layer as terrain. Actors pile up a height
   field wherever they travel, and the trail is lit from the side: Relief sets how strongly,
   Height how tall the piles look, Light Angle and Light Elevation where the light is, and
   Height Gain and Height Decay how fast piles grow and settle. Clear Trail flattens it.
 - **Palettes:** the Life section's Palette and Color Count choose the organisms' colors (and
-  so their actors' and food's) from the web version's palettes: Rainbow, Fairy Floss, Apple
+  so their actors') from the web version's palettes: Rainbow, Fairy Floss, Apple
   1980s, Dracula, Solarized, Nord, Synthwave, Sunset and PICO-8. They change live.
 - **Camera:** switch the toolbar's Seed From to Camera and motion in front of the camera
   releases actors in the scene's colors (Vivid, its hues at full strength; True; or Palette,
-  the nearest color in the Life section's palette, whose controls stay live), leaving
-  food where it stops. With Spawn From set to Edges, the image's edges release actors
-  instead, every frame, so a still scene keeps spawning; food is left where an edge moves
-  away. The Camera section also picks the camera, mirrors it and sets the thresholds; Life
+  the nearest color in the Life section's palette, whose controls stay live).
+  With Spawn From set to Edges, the image's edges release actors
+  instead, every frame, so a still scene keeps spawning.
+  The Camera section also picks the camera, mirrors it and sets the thresholds; Life
   Opacity becomes Camera Opacity. Frames are processed on the Mac and never saved, except in
   movies you record.
 - **Audio:** switch Seed From to Audio and sound is drawn on the field; every lit cell
-  releases actors in the Life palette's colors (by pitch or loudness), and cells that go
-  dark leave food. Styles: **Waveform** (an oscilloscope trace), **Ring** (the trace around
+  releases actors in the Life palette's colors (by pitch or loudness).
+  Styles: **Waveform** (an oscilloscope trace), **Ring** (the trace around
   a circle), **Spectrum** (loudness by pitch, low notes on the left) and **Radial** (pitch as
   distance from the center, or with Distance set to Loudness, loudness, swept around like radar
   once a bar at the Sweep Tempo, with the left and right channels on two arms half a turn
@@ -71,7 +71,6 @@ The project uses Xcode 26 synchronized folders: new files under `LifeXPhysarum/`
 | Seed from Life / camera / audio | ⌥⌘1 / ⌥⌘2 / ⌥⌘3 |
 | Step one generation | → (in the field) or ⌘↩ |
 | Rotate pattern | R (in the field) or ⌘R |
-| Show trail / food | ⌘1 / ⌘2, or T to toggle |
 | Clear actors / trail / both | X / C / ⇧X (in the field) |
 | Random fill / clear board | ⇧⌘F / ⇧⌘⌫ |
 | Open / save settings | ⌘O / ⌘S |
@@ -91,7 +90,7 @@ straight to disk; HEVC or 1024×1024 is used if this Mac can't encode that.
 | --- | --- |
 | `Core/` | Seedable RNG (bit-identical to the web's mulberry32) and the CPU color math |
 | `Life/` | Life engine, organism tracker, palettes, patterns, `LifeWorld`, and `LifeRunner`, which runs Life on its own queue |
-| `Bridge/` | Births → actors, deaths → food, and the burst/trickle spawn scheduler |
+| `Bridge/` | Births → actors, and the burst/trickle spawn scheduler |
 | `Camera/` | AVFoundation capture and frame-to-frame motion detection for Camera mode |
 | `Physarum/` | `PhysarumPasses` (each GPU pass) and `PhysarumSim` (one step, three frames in flight) |
 | `Shaders/` | Metal kernels; `ShaderTypes.h` is shared with Swift through the bridging header |
@@ -106,8 +105,6 @@ fixes to Particles. Differences:
 - **Deposit is a compute pass.** Rasterizing a million scattered 1-px points is ~9× slower
   on Apple's tile-based GPUs. Where several actors land on one pixel, which one wins is
   unspecified (it was the highest slot before); either way, one overwrites the rest.
-- **Sensing skips empty food.** Where food alpha is 0 the food term is 0, so the HSV math
-  is skipped; results are identical.
 - **Life runs off the main thread,** so big boards don't stall drawing. While recording,
   each tick finishes before the step it feeds, as before.
 - **Paint drag:** dragging in paint mode paints the state the first click produced, along
