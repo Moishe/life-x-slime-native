@@ -44,3 +44,24 @@ struct PanelSection<Content: View>: View {
         }
     }
 }
+
+/// A row with its title on a line above its control, for a control too wide to
+/// share a line with its title in a narrow panel, such as a segmented picker.
+struct TitledAbove<Content: View>: View {
+    private let title: String
+    private let content: Content
+
+    init(_ title: String, @ViewBuilder content: () -> Content) {
+        self.title = title
+        self.content = content()
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title)
+                .accessibilityHidden(true)
+            content
+                .labelsHidden()
+        }
+    }
+}

@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The main window: patterns on the left, the field in the middle, settings on the right.
+/// The main window: the source on the left, the field in the middle, settings on the right.
 struct ContentView: View {
     @Bindable var model: SimulationModel
     let context: MetalContext
@@ -9,9 +9,8 @@ struct ContentView: View {
 
     var body: some View {
         NavigationSplitView(columnVisibility: $columns) {
-            PatternSidebar(model: model)
-                .disabled(model.source != .life)
-                .navigationSplitViewColumnWidth(min: 180, ideal: 210, max: 280)
+            SourcePanel(model: model)
+                .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 360)
         } detail: {
             FieldView(model: model, context: context)
                 .frame(minWidth: 360, minHeight: 360)
@@ -57,16 +56,6 @@ struct ContentView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        ToolbarItem(placement: .navigation) {
-            Picker("Seed From", selection: Binding(get: { model.source }, set: { source in Task { await model.setSource(source) } })) {
-                Label("Life", systemImage: "circle.grid.3x3.fill").accessibilityLabel("Life").tag(SeedSource.life)
-                Label("Camera", systemImage: "web.camera").accessibilityLabel("Camera").tag(SeedSource.camera)
-                Label("Audio", systemImage: "waveform").accessibilityLabel("Audio").tag(SeedSource.audio)
-            }
-            .pickerStyle(.segmented)
-            .disabled(model.isStartingSource)
-            .help("Release actors from Life’s births, from motion in front of the camera, or from sound (⌥⌘1 / ⌥⌘2 / ⌥⌘3)")
-        }
         ToolbarItemGroup(placement: .navigation) {
             Button(model.settings.playing ? "Pause" : "Play",
                    systemImage: model.settings.playing ? "pause.fill" : "play.fill",

@@ -83,6 +83,23 @@ struct FieldTrackedTests {
         #expect(!made.fired)
     }
 
+    /// The Source panel's views make many sliders; dragging one must not redraw the views that hold them.
+    @Test func theSourcePanelDoesNotObserveSliderFields() throws {
+        let model = try #require(SimulationModel())
+        let open = Binding.constant(true)
+        let made = Probe {
+            _ = LifeSourceControls(model: model, boardOpen: open, releasingOpen: open).body
+            _ = CameraSourceControls(model: model, cameraOpen: open, gridOpen: open, releasingOpen: open).body
+            _ = AudioSourceControls(model: model, audioOpen: open, gridOpen: open, releasingOpen: open).body
+            _ = ReleasingActors(model: model, isExpanded: open).body
+        }
+        model.settings.lifeHz = 3
+        model.settings.actorsPerBirth = 9
+        model.audioSettings.gainDB = 3
+        model.cameraSettings.motionThreshold = 0.2
+        #expect(!made.fired)
+    }
+
     @Test func changingThePaletteStillRecolorsLifeAndReliefStillReachesTheCompositor() throws {
         let model = try #require(SimulationModel())
         model.settings.relief = 0.5
