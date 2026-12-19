@@ -36,6 +36,55 @@
 - **A style name that cannot be a file name** (empty, only spaces, containing `/` or `:`), or the name of a built-in style: Save refuses or cleans it, and never writes outside the Styles folder. (Task 3 tests.)
 - **A file in the Styles folder that is not a style** (garbage JSON, a `.DS_Store`): it is not listed or it fails with a notice when chosen; it never crashes the menu. (Task 3 test.)
 
+## Amendments from the plan review
+
+These were found by checking the plan against the code. **Where a task's text below differs, this section wins.**
+
+**Task 1**
+- Save the **complete** map: `saveSettings(to:)` writes `sourceSpawns` with the active source's current pair written into it. `persistSettings(in:)` restores the map after `loadSettings` and then applies `sourceSpawns[.life]` to `settings` (launch is always on Life). Otherwise quitting while on Audio hands Audio's pair to Life.
+- Add test `spawnSettingsSurviveARelaunchFromAudio`: set Life 40, switch to the test tune, set 7, `saveSettings` **while on audio**; a second model restores Life 40 and, after switching to the tune, 7.
+- `renderMovie` and `restoreSource` assign `source` directly, so the `didSet` applies there too: a render from an audio file uses Audio's remembered pair, and Life's pair is back afterwards. Keep the swap in the `didSet` (not in `setSource`), and add an expectation to `AudioFileRenderTests.rendersAMovieWithTheSoundAsLongAsTheFile` that `settings.actorsPerBirth` after the render equals its value before.
+- Tests that make a `UserDefaults(suiteName:)` remove it afterwards the way `SettingsPersistenceTests.removeSuite` in `SettingsFileTests.swift` does (reuse it). Same for Task 3.
+
+**Task 2**
+- No `LoadedSettings.styleOnly`. Instead `SettingsFile.parseStyle(_ data: Data, poolSizes: [Int]) throws -> LoadedSettings`: the same as `parse`, but the known non-style keys (`lifeHz`, `randomDensity`, `lifeSize`, `actorsPerBirth`, `spawnMode`) are removed from the `settings` dictionary before it is read, so they produce neither values nor warnings whatever they hold. Unknown keys still warn. `applyStyle(from:name:)` uses it.
+- Add test `sourceKeysInAStyleAreSilentEvenWhenBad`: `{"version":1,"settings":{"lifeSize":3,"lifeHz":"fast","palette":"nord"},"physarum":{}}` applies with `notice == nil` and `palette == "nord"`.
+- Add a read-only `SimulationModel.liveCells() -> [Cell]` here (the board's live cells, read after pending edits; via the Life runner's queue), and make `applyingAStyleLeavesTheBoardAndTheActiveSourceAlone` place a pattern on Life first and assert `liveCells()` is the same after applying. Task 4 reuses it.
+
+**Task 3**
+- `"AppliedStyle"` holds `serializeStyle` of the model's own values taken right after applying (so after any pool-size fallback), not the file's bytes. Revert and the edited comparison both use it.
+- `StyleLibrary.styles()` parses with `poolSizes: []` only to tell styles from non-styles. `hasUserStyle(named:)` and the Replace confirmation ignore case, as the file system does.
+- There are no existing tests of `resetPhysarumParameters`; nothing to replace.
+- One name for the prompt: the menu item and the panel both set `model.isAskingForStyleName = true`. No `requestSaveStyle()`.
+- The "Revert to …" menu item is its own small `View` struct (the only thing in `AppCommands` that reads `isStyleEdited` and `currentStyleName`), so a slider drag does not re-evaluate the whole menu bar.
+- Every test that calls `saveStyle` or lists styles sets `model.styleLibrary` to a temporary directory **first**; no test may touch `StyleLibrary.userDirectory`.
+
+**Task 4**
+- Camera and audio seeding follow `settings.playing`, so with `playing` defaulting to false the scripted runs would release nothing. Add `DebugSnapshot` steps here: `play` (sets `settings.playing = true`) and `pool=<n>` (calls `setPoolSize` if `n` is supported). Every scripted run in Tasks 5–9 that needs actors includes `play`, and the measurement runs include `pool=2097152`.
+- The `DebugSnapshot` comment lists `inspector-closed`, which has no code; remove it from the comment.
+
+**Task 5**
+- Before measuring, `pgrep -x LifeXPhysarum`: if the user's own app is running, do not kill it; note in the report that the numbers were taken alongside it.
+- Before **every** run delete `hangs.txt`, `window.png` and `readouts.txt` from the container's tmp directory; wait for `window.png` (written last) before `kill`.
+- `hangwatch` writes its file and stops its timer **before** the window capture and image export, so they are not counted as stalls.
+- Prefer candidate 1 (`List` + `Section(isExpanded:)`), which the handoff measured, if it passes the checks.
+- The screenshots cannot show whether slider drags, text-field editing, right-click reset and tooltips behave in the chosen container. List these four in the final report as things for the user to try.
+- Preferences: right after each batch of launches, `defaults export … -` and compare with the backup; if they differ only in window or split-view frames, leave them; if a settings key differs and no other `LifeXPhysarum` process is running, restore that key from the backup. Never import the whole backup later in the plan (it could erase a session the user saved meanwhile). Check the backup file is non-empty when taking it.
+
+**Task 6**
+- The Life source is a `VSplitView`: on top a `PanelContainer` with Board and Releasing Actors, below it today's pattern `List(selection:)` unchanged (selection, key handlers, `RotationControl`). Camera and Audio are a `PanelContainer` only.
+- The source column's width becomes min 240, ideal 280, max 360. Add a `window.png` check of Audio with the radial style at the minimum width (`pool` and `play` not needed): every row's title, value and unit are legible. Add a check of Life with a pattern selected (`tool=glider`).
+- Each source's controls are their own view taking only `model`: `LifeSourceControls`, `CameraSourceControls`, `AudioSourceControls`, and `ReleasingActors`. The observation test evaluates those views' bodies (not `SourcePanel`'s). Keep `@State` out of them. If `@AppStorage` in them logs a runtime warning when the body is evaluated in a test, pass the open flags in as bindings instead.
+
+**Task 7**
+- Each tab is its own view taking only `model`: `WorldTab`, `ColonyTab`, `LookTab`; the observation test evaluates all three bodies, so it does not depend on the stored tab. Same `@State` / `@AppStorage` rule as Task 6.
+- The Save Style name prompt and the Replace confirmation are attached in `ContentView` (so the Style menu's item works with the panel hidden), on a different view from the existing `.alert(item: $model.notice)`.
+
+**Task 9**
+- Step 3 first rebuilds the optimized Debug build into `build/PerfData` (Task 5 Step 1's command); that build stands in for the spec's "Release build", since `DebugSnapshot` is Debug-only.
+- Step 4 is replaced by Task 5's preferences rule.
+- The final report to the user says the web version's handling of files with only some keys was **not verified**: `../life-x-slime` is not on this machine.
+
 ---
 
 ### Task 1: Each source remembers its own Actors per Birth and Spawn Mode
