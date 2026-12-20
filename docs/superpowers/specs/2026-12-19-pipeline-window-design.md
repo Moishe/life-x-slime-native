@@ -67,8 +67,8 @@ What the user does, in the order a newcomer meets it:
 - **More than one colony.** The Style panel must be able to grow a list of
   colonies later without the rest of the window changing.
 - **Style thumbnails or a gallery.** Styles are a named list for now.
-- **The virtual camera** (`CameraExtension/`, `Shared/VirtualCamera.swift`).
-  The app does not use it yet; it is a future Output.
+- **The virtual camera.** The app does not have one; it is a future
+  Output.
 - The status bar's and level meter's layout cost (handoff, "Not done,
   secondary").
 
