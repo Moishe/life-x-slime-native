@@ -261,21 +261,23 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F2ZAFFLGUM;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "LifeXPhysarum-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Life × Physarum";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "In Camera mode, motion in front of the camera releases slime mold actors. Frames are processed on this Mac and never saved, except in movies you record.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Moishe Lettvin";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -286,7 +288,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "LifeXPhysarum/Shaders/ShaderTypes.h";
+				SWIFT_OBJC_BRIDGING_HEADER = LifeXPhysarum/Shaders/ShaderTypes.h;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -297,21 +299,23 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F2ZAFFLGUM;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_HARDENED_RUNTIME = YES;
-				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_RESOURCE_ACCESS_AUDIO_INPUT = YES;
+				ENABLE_RESOURCE_ACCESS_CAMERA = YES;
 				ENABLE_USER_SELECTED_FILES = readwrite;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "LifeXPhysarum-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "Life × Physarum";
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "In Camera mode, motion in front of the camera releases slime mold actors. Frames are processed on this Mac and never saved, except in movies you record.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
 				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Moishe Lettvin";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -322,7 +326,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_OBJC_BRIDGING_HEADER = "LifeXPhysarum/Shaders/ShaderTypes.h";
+				SWIFT_OBJC_BRIDGING_HEADER = LifeXPhysarum/Shaders/ShaderTypes.h;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 			};
@@ -333,8 +337,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F2ZAFFLGUM;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.moishelettvin.LifeXPhysarumTests;
@@ -342,7 +348,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "LifeXPhysarum/Shaders/ShaderTypes.h";
+				SWIFT_OBJC_BRIDGING_HEADER = LifeXPhysarum/Shaders/ShaderTypes.h;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LifeXPhysarum.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LifeXPhysarum";
@@ -354,8 +360,10 @@
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_IDENTITY = "-";
+				"CODE_SIGN_IDENTITY[sdk=macosx*]" = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = F2ZAFFLGUM;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = com.moishelettvin.LifeXPhysarumTests;
@@ -363,7 +371,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = NO;
-				SWIFT_OBJC_BRIDGING_HEADER = "LifeXPhysarum/Shaders/ShaderTypes.h";
+				SWIFT_OBJC_BRIDGING_HEADER = LifeXPhysarum/Shaders/ShaderTypes.h;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 6.0;
 				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LifeXPhysarum.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LifeXPhysarum";
