@@ -1,4 +1,5 @@
-import Foundation
+import AppKit
+import SwiftUI
 import Testing
 @testable import LifeXPhysarum
 
@@ -56,6 +57,21 @@ import Testing
         model.togglePlaying()
         #expect(model.settings.playing)
         #expect(try await runUntilActorsLive(model, seconds: 5))
+    }
+
+    @Test func spaceRunsTheAppWithoutClickingFirst() async throws {
+        let model = try #require(SimulationModel())
+        let window = NSWindow(contentRect: NSRect(x: 50, y: 50, width: 1200, height: 800), styleMask: .titled, backing: .buffered, defer: false)
+        window.isReleasedWhenClosed = false
+        window.contentView = NSHostingView(rootView: ContentView(model: model, context: gpu))
+        window.orderFront(nil)
+        defer { window.close() }
+        try await Task.sleep(for: .milliseconds(300))
+        let space = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
+                                                  windowNumber: window.windowNumber, context: nil, characters: " ",
+                                                  charactersIgnoringModifiers: " ", isARepeat: false, keyCode: 49))
+        window.sendEvent(space)
+        #expect(model.settings.playing)
     }
 
     /// Whether any pixel of the trail has color.

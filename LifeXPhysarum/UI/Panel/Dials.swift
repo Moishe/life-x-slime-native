@@ -125,12 +125,39 @@ struct Screen: View {
             .overlay {
                 if showGraticule { Graticule() }
             }
+            .overlay(alignment: .bottom) { StartHint(model: model) }
             .clipShape(RoundedRectangle(cornerRadius: 22))
             .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(.white.opacity(0.1), lineWidth: 1).allowsHitTesting(false))
             .padding(15)
             .background(Color(red: 0.043, green: 0.039, blue: 0.035), in: RoundedRectangle(cornerRadius: 36))
             .overlay(RoundedRectangle(cornerRadius: 36).strokeBorder(PanelTheme.line, lineWidth: 1.5).allowsHitTesting(false))
             .aspectRatio(1, contentMode: .fit)
+    }
+}
+
+/// Says how to start, from launch until the first time the app runs.
+private struct StartHint: View {
+    let model: SimulationModel
+    @State private var hasRun = false
+
+    var body: some View {
+        ZStack {
+            if !hasRun && !model.settings.playing {
+                VStack(spacing: 6) {
+                    Text("Press Run to begin").font(PanelTheme.font(20)).foregroundStyle(PanelTheme.amber)
+                    Text("or the Space bar").font(PanelTheme.font(14)).foregroundStyle(PanelTheme.dimInk)
+                }
+                .padding(.horizontal, 22)
+                .padding(.vertical, 14)
+                .background(.black.opacity(0.75), in: RoundedRectangle(cornerRadius: 8))
+                .padding(.bottom, 56)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .allowsHitTesting(false)
+        .onChange(of: model.settings.playing, initial: true) { _, playing in
+            if playing { hasRun = true }
+        }
     }
 }
 

@@ -13,7 +13,7 @@ struct ParameterSlider: View {
     var step: Double? = nil
     let defaultValue: Double
     var unit: String? = nil
-    /// The setting's name in settings files and Particles, shown in the tooltip.
+    /// The setting's name in settings files, shown in the tooltip.
     var key: String? = nil
     let help: String
 

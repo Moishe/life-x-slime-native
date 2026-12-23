@@ -275,7 +275,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "In Camera mode, motion in front of the camera releases slime mold actors. Frames are processed on this Mac and never saved, except in movies you record.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Moishe Lettvin";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",
@@ -311,7 +311,7 @@
 				INFOPLIST_KEY_LSApplicationCategoryType = "public.app-category.entertainment";
 				INFOPLIST_KEY_NSCameraUsageDescription = "In Camera mode, motion in front of the camera releases slime mold actors. Frames are processed on this Mac and never saved, except in movies you record.";
 				INFOPLIST_KEY_NSMicrophoneUsageDescription = "In Audio mode, sound from the microphone or another input draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.";
-				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				INFOPLIST_KEY_NSHumanReadableCopyright = "© 2026 Moishe Lettvin";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/../Frameworks",

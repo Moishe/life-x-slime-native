@@ -29,14 +29,14 @@ nonisolated let palettes: [NamedPalette] = [
     // sailorhg's fairyfloss editor theme.
     NamedPalette("fairy floss", "Fairy Floss", [0xFFB8D1, 0xFF857F, 0xE6C000, 0xFFF352, 0xC2FFDF, 0xC5A3FF, 0xAE81FF]),
     // The 1977–1998 six-stripe Apple logo, top to bottom.
-    NamedPalette("apple 1980s", "Apple 1980s", [0x61BB46, 0xFDB827, 0xF5821F, 0xE03A3E, 0x963D97, 0x009DDC]),
+    NamedPalette("apple 1980s", "Six Stripes", [0x61BB46, 0xFDB827, 0xF5821F, 0xE03A3E, 0x963D97, 0x009DDC]),
     NamedPalette("dracula", "Dracula", [0xFF79C6, 0xFF5555, 0xFFB86C, 0xF1FA8C, 0x50FA7B, 0x8BE9FD, 0xBD93F9]),
     NamedPalette("solarized", "Solarized", [0xB58900, 0xCB4B16, 0xDC322F, 0xD33682, 0x6C71C4, 0x268BD2, 0x2AA198, 0x859900]),
     NamedPalette("nord", "Nord", [0xBF616A, 0xD08770, 0xEBCB8B, 0xA3BE8C, 0x8FBCBB, 0x88C0D0, 0x81A1C1, 0xB48EAD]),
     NamedPalette("synthwave", "Synthwave", [0xFF71CE, 0xB967FF, 0x01CDFE, 0x05FFA1, 0xFFFB96]),
     NamedPalette("sunset", "Sunset", [0xF8B195, 0xF67280, 0xC06C84, 0x6C5B7B, 0x355C7D]),
     // PICO-8's 16 colors minus the blacks, greys and browns that vanish on the dark field.
-    NamedPalette("pico-8", "PICO-8", [0xFF004D, 0xFFA300, 0xFFEC27, 0x00E436, 0x29ADFF, 0x83769C, 0xFF77A8, 0xFFCCAA, 0x7E2553, 0x008751]),
+    NamedPalette("pico-8", "Arcade", [0xFF004D, 0xFFA300, 0xFFEC27, 0x00E436, 0x29ADFF, 0x83769C, 0xFF77A8, 0xFFCCAA, 0x7E2553, 0x008751]),
 ]
 
 /// `count` colors from the named palette (rainbow if unknown): an even pick of

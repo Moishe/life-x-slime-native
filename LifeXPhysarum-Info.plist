@@ -5,5 +5,8 @@
 	<!-- Xcode's generated Info.plist has no build setting for this key; the rest comes from INFOPLIST_KEY_ settings. -->
 	<key>NSAudioCaptureUsageDescription</key>
 	<string>In Audio mode, sound playing on this Mac draws on the field and releases slime mold actors. Sound is processed on this Mac and never saved.</string>
+	<!-- The app uses no encryption, so App Store Connect need not ask about export rules. -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 </dict>
 </plist>

@@ -69,6 +69,15 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
 
     override var acceptsFirstResponder: Bool { true }
 
+    /// Takes the keyboard when the window opens, so Space runs the app without a click first.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        DispatchQueue.main.async { [weak self] in
+            guard let self, let window else { return }
+            window.makeFirstResponder(self)
+        }
+    }
+
     override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
 
     override func updateTrackingAreas() {

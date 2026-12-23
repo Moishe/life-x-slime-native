@@ -37,7 +37,15 @@ struct HelpView: View {
                     bullet("**Clear** clears the actors and the trail together; hold it to clear each on its own.")
                     bullet("**Still** saves the Life layer, the trail and the mix as 2048 × 2048 PNGs. **Record** saves a 2048 × 2048, 30 fps movie with one frame per Physarum step. File → Render Movie from Audio File renders a movie of a sound file, with its sound. None of them include the graticule.")
                     bullet("**Under the screen:** frame rate, Physarum steps per second, live actors, organisms, and how many actors the source and reproduction add each second.")
-                    bullet("**Settings files** hold the whole setup and use the web version’s format. Your settings are also remembered between sessions.")
+                    bullet("**Settings files** hold the whole setup, so you can keep one or share it. Your settings are also remembered between sessions.")
+                }
+
+                section("Privacy") {
+                    Text("Camera images and sound are processed on this Mac and then discarded. The app collects no data and never connects to the internet. Images and movies are saved only when you ask.")
+                    HStack(spacing: 16) {
+                        Link("Privacy Policy", destination: AppLinks.privacyPolicy)
+                        Link("Support", destination: AppLinks.support)
+                    }
                 }
 
                 section("Keyboard shortcuts") {

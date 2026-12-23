@@ -138,7 +138,7 @@ struct FineAdjustments: View {
                     Text("Respawn Anywhere").tag(0)
                     Text("Stay Dead").tag(-1)
                 }
-                .help("What happens to an actor that dies of old age or leaving the field (always_spawn_from_parent)")
+                .help("What happens to an actor that dies of old age or leaving the field")
                 Toggle("Inherit Seed Color", isOn: $model.params.spawnWithSeedColor)
                     .help("Children and actors respawned at a parent start in the parent's original color instead of the color it has picked up from the trail\nspawnWithSeedColor")
                 ParameterSlider(title: "Heading Spread", value: $model.params.directionVariance, range: 0...Double.pi, step: 0.01,

@@ -98,8 +98,8 @@ app opens paused, with an R-pentomino in the middle of the Life board. Press Run
   Height how tall the piles look, Light Angle and Light Elevation where the light is, and
   Height Gain and Height Decay how fast piles grow and settle. Clear Trail flattens it.
 - **Palettes:** the palette strip and Colors choose the organisms' colors (and
-  so their actors') from the web version's palettes: Rainbow, Fairy Floss, Apple
-  1980s, Dracula, Solarized, Nord, Synthwave, Sunset and PICO-8. They change live.
+  so their actors') from the web version's palettes: Rainbow, Fairy Floss, Six
+  Stripes, Dracula, Solarized, Nord, Synthwave, Sunset and Arcade. They change live.
 - **Output:** Run; **Clear** (the actors and the trail together; hold it to clear each on its
   own); **Still** (Export Images) and **Record**. File → Render Movie from Audio File renders a
   movie of a sound file, with its sound. None of them include the screen's graticule, which
