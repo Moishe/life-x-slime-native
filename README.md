@@ -33,26 +33,30 @@ SOURCE  ──releases actors into──▶  WORLD  ──▶  LOOK  ──▶  
                                    └─ Colony
 ```
 
-The app opens paused, with an R-pentomino in the middle of the Life board. Press Play.
+It looks like a 1960s bench instrument: a screen between two rails of knobs and lamps. The
+app opens paused, with an R-pentomino in the middle of the Life board. Press Run.
 
-- **Source panel** (left; ⌃⌘S hides it): what releases actors: Life, the camera or audio, one
-  at a time, and that source's controls. Under every source, **Releasing Actors** has Actors
-  per Cell (how many actors each lit cell releases) and Spawn Mode (Burst: a tick's actors all
-  arrive on the next step; Trickle: they're spread out until the next tick). Each source
-  remembers its own. They are not the colony's reproduction, which is in Colony.
-- **Life:** Random Fill, Clear Board, Step, the Board Size, Tick Rate and Fill Density, and
-  under them the tools: pick Paint Cells (click toggles a cell, drag paints) or a pattern to
-  stamp. **R** rotates the pattern 90°. The board's size is also the camera's and the sound's
-  resolution, so Camera and Audio show it as Grid Size.
-- **Camera:** choose Camera in the Source panel and motion in front of the camera
+- **Knobs:** drag up or right to raise a value, down or left to lower it, with Shift for fine
+  turns. Click the number to type one; double-click (or right-click) to go back to the default.
+  Hover for what a knob does and its name in settings files.
+- **Source** (left; ⌃⌘S hides it): what releases actors: Life, the camera or audio, one at a
+  time. The fourth key is the board size, the camera or the sound input. **Release** is how many
+  actors each lit cell releases; each source remembers its own. **Source adjustments** has every
+  setting the source has, including Spawn Mode (Burst: a tick's actors all arrive on the next
+  step; Trickle: they're spread out until the next tick).
+- **Life:** Fill, Empty, Step and Tempo. The lit dial shows what a click on the screen does;
+  click it to pick Paint Cells (click toggles a cell, drag paints) or a pattern to stamp. **R**
+  rotates the pattern 90°. The board's size is also the camera's and the sound's resolution, so
+  their adjustments show it as Grid Size.
+- **Camera:** choose Camera and motion in front of the camera
   releases actors in the scene's colors (Vivid, its hues at full strength; True; or Palette,
-  the nearest color in Look's palette, whose controls stay live).
+  the nearest color in the palette).
   With Spawn From set to Edges, the image's edges release actors
   instead, every frame, so a still scene keeps spawning.
-  The Camera section also picks the camera, mirrors it and sets the thresholds; Life
-  Opacity becomes Camera Opacity. Frames are processed on the Mac and never saved, except in
+  Mirror flips the image, and Threshold sets how much motion or how sharp an edge it takes.
+  Frames are processed on the Mac and never saved, except in
   movies you record.
-- **Audio:** choose Audio in the Source panel and sound is drawn on the field; every lit cell
+- **Audio:** choose Audio and sound is drawn on the field; every lit cell
   releases actors in the palette's colors (by pitch or loudness).
   Styles: **Waveform** (an oscilloscope trace), **Ring** (the trace around
   a circle), **Spectrum** (loudness by pitch, low notes on the left) and **Radial** (pitch as
@@ -69,36 +73,39 @@ The app opens paused, with an R-pentomino in the middle of the Life board. Press
   Gain, Gain and Threshold set how much sound it takes to light cells, and for Spectrum and
   Radial, Range lights only the bands within that many decibels of the loudest. Debug builds can
   seed from a generated tune, its bass panned left and chords right: `LXP_DEBUG_SNAPSHOT=audio=radial`.
-- **Style panel** (right; ⌥⌘I hides it): World, Colony and Look, one at a time, in collapsible
-  sections. Hover a control for what it does and its name in settings files and Particles;
-  right-click to reset it to its default.
-  - **World:** the place colonies live: Actor Pool, Wrap at Edges, Random Seed, and how the
-    trail fades and blurs.
-  - **Colony:** how the actors behave: Sensing, Movement, Deposit & Color, and Reproduction
-    & Lifecycle.
-  - **Look:** how the world is drawn: the layers' opacities, the palette and the relief.
-- **Styles:** a style is the World, Colony and Look settings, saved and loaded as one thing. It
+- **Style** (right; ⌥⌘I hides it): the settings that change the picture most are knobs.
+  - **Colony:** Reach and View (how far ahead and to the sides actors look), Speed, Breeding,
+    Lifespan and Wander.
+  - **Picture:** Persistence (how long the trail lasts), Focus (how sharp it stays), Intensity,
+    Relief, Source Mix and Colors, with the palette under them.
+  - **Fine adjustments:** the rest: steering, children and death, the relief's light, and the
+    world (Actor Pool, Wrap at Edges, Random Seed).
+  - Speed, Persistence and Focus each set two parameters in settings files: `minSpeed` and
+    `maxSpeed`, `fadeDecrement` and `fadeInterval`, `blurMultiplier` and `blurInterval`. Hue
+    lock and `speedVariance` have no control but still load from files; Fine adjustments can
+    turn a loaded hue lock off.
+- **Styles:** a style is every setting on the right, saved and loaded as one thing. It
   never holds the source, so choosing a style leaves the source, its settings and the board
-  as they are, and you can try a different source under the same style. The menu at the top
-  of the Style panel lists the built-in Default style and yours, and shows the current
+  as they are, and you can try a different source under the same style. The key at the top
+  right lists the built-in Default style and yours, and shows the current
   style's name with "Edited" once a value has changed. **Revert** goes back to the style as it
   was applied; **Save Style…** names and saves the current values (saving over one of your
   own asks first). Your styles are files in a Styles folder, which **Show Styles in Finder**
   opens; rename and delete them there. A style file is a settings file with only the style's
   keys.
-- **Relief:** Look's Relief section shades the Physarum layer as terrain. Actors pile up a height
+- **Relief:** shades the Physarum layer as terrain. Actors pile up a height
   field wherever they travel, and the trail is lit from the side: Relief sets how strongly,
   Height how tall the piles look, Light Angle and Light Elevation where the light is, and
   Height Gain and Height Decay how fast piles grow and settle. Clear Trail flattens it.
-- **Palettes:** Look's Palette and Color Count choose the organisms' colors (and
+- **Palettes:** the palette strip and Colors choose the organisms' colors (and
   so their actors') from the web version's palettes: Rainbow, Fairy Floss, Apple
   1980s, Dracula, Solarized, Nord, Synthwave, Sunset and PICO-8. They change live.
-- **Toolbar:** Play/Pause on the left; on the right, **Clear** (the actors and the trail
-  together; its arrow clears each on its own), and the output: **Snapshot** (Export Images)
-  and **Record**. File → Render Movie from Audio File renders a movie of a sound file, with
-  its sound.
-- **Status bar:** frame rate, Physarum steps per second, live actors, organisms, and actors
-  added per second by Life births and by reproduction.
+- **Output:** Run; **Clear** (the actors and the trail together; hold it to clear each on its
+  own); **Still** (Export Images) and **Record**. File → Render Movie from Audio File renders a
+  movie of a sound file, with its sound. None of them include the screen's graticule, which
+  View → Screen Graticule turns off.
+- **Under the screen:** frame rate, Physarum steps per second, live actors, organisms, and
+  actors added per second by the source and by reproduction.
 
 | Action | Shortcut |
 | --- | --- |
@@ -114,6 +121,7 @@ The app opens paused, with an R-pentomino in the middle of the Life board. Press
 | Render movie from audio file / stop | ⌥⌘R |
 | Show or hide the Source panel | ⌃⌘S |
 | Show or hide the Style panel | ⌥⌘I |
+| Show or hide the screen graticule | ⌥⌘G |
 
 Settings files are the web version's JSON format, so presets move between the two. The
 app also remembers your settings between sessions. Help → Life × Physarum Help has a summary
@@ -134,7 +142,7 @@ straight to disk; HEVC or 1024×1024 is used if this Mac can't encode that.
 | `Shaders/` | Metal kernels; `ShaderTypes.h` is shared with Swift through the bridging header |
 | `Render/` | The compositor and snapshots |
 | `Record/` | AVFoundation movie recorder, PNG export |
-| `UI/`, `App/` | SwiftUI views (the Source panel, the field, the Style panel), menus, the `SimulationModel`, settings, settings files and styles |
+| `UI/`, `App/` | SwiftUI views (the instrument panel in `UI/Panel/`, the field, the adjustment popovers), menus, the `SimulationModel`, settings, settings files and styles |
 
 The simulation follows the web version's spec
 (`life-x-slime/docs/superpowers/specs/2026-10-03-life-x-physarum-design.md`), including its

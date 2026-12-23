@@ -6,6 +6,7 @@ struct AppCommands: Commands {
     let model: SimulationModel?
     @FocusedValue(\.showInspector) private var showInspector
     @FocusedValue(\.showSidebar) private var showSidebar
+    @AppStorage("showGraticule") private var showGraticule = true
     @Environment(\.openWindow) private var openWindow
 
     var body: some Commands {
@@ -92,6 +93,8 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("i", modifiers: [.command, .option])
             .disabled(showInspector == nil)
+            Toggle("Screen Graticule", isOn: $showGraticule)
+                .keyboardShortcut("g", modifiers: [.command, .option])
             Divider()
         }
     }

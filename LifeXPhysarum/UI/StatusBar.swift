@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Live numbers along the bottom of the window.
+/// Live numbers under the screen.
 struct StatusBar: View {
     let model: SimulationModel
 
@@ -15,7 +15,7 @@ struct StatusBar: View {
                     Image(systemName: "record.circle.fill").foregroundStyle(.red)
                         .symbolEffect(.pulse, options: .repeating)
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(PanelTheme.ink)
                 .help("Recording: one movie frame per Physarum step, at 30 fps")
                 Divider().frame(height: 12)
             }
@@ -27,7 +27,7 @@ struct StatusBar: View {
                     Image(systemName: "film").foregroundStyle(.red)
                         .symbolEffect(.pulse, options: .repeating)
                 }
-                .foregroundStyle(.primary)
+                .foregroundStyle(PanelTheme.ink)
                 .help("Rendering a movie from an audio file, one frame per 1/30 s of sound (⌥⌘R stops it)")
                 Divider().frame(height: 12)
             }
@@ -50,13 +50,10 @@ struct StatusBar: View {
                 .help("Reveal the last saved file in Finder")
             }
         }
-        .font(.callout)
+        .font(PanelTheme.font(12))
         .monospacedDigit()
-        .foregroundStyle(.secondary)
-        .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(maxWidth: .infinity)
-        .background(.bar)
+        .foregroundStyle(PanelTheme.dimInk)
+        .frame(maxWidth: .infinity, minHeight: 18)
     }
 
     @ViewBuilder
@@ -95,7 +92,7 @@ struct StatusBar: View {
 
     private func item(_ value: String, _ label: String, help: String) -> some View {
         HStack(spacing: 4) {
-            Text(value).foregroundStyle(.primary)
+            Text(value).foregroundStyle(PanelTheme.amber)
             Text(label)
         }
         .fixedSize()

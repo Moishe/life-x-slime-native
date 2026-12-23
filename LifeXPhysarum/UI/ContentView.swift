@@ -1,106 +1,75 @@
 import SwiftUI
 
-/// The main window: the source on the left, the field in the middle, the style on the right.
+/// The main window, an instrument panel: the source on the left, the screen in
+/// the middle, the style on the right.
 struct ContentView: View {
     @Bindable var model: SimulationModel
     let context: MetalContext
-    @AppStorage("showInspector") private var showInspector = true
-    @State private var columns = NavigationSplitViewVisibility.all
+    @AppStorage("showSourceRail") private var showSource = true
+    @AppStorage("showInspector") private var showStyle = true
 
     var body: some View {
-        NavigationSplitView(columnVisibility: $columns) {
-            SourcePanel(model: model)
-                .navigationSplitViewColumnWidth(min: 240, ideal: 280, max: 360)
-        } detail: {
-            FieldView(model: model, context: context)
-                .frame(minWidth: 360, minHeight: 360)
-                // Here, not in the Style panel, so the Style menu's Save Style works with the panel hidden.
-                .modifier(SaveStylePrompt(model: model))
-                .safeAreaInset(edge: .bottom, spacing: 0) {
-                    StatusBar(model: model)
-                }
-                .inspector(isPresented: $showInspector) {
-                    StylePanel(model: model)
-                        .inspectorColumnWidth(min: 260, ideal: 300, max: 420)
-                }
+        HStack(spacing: 28) {
+            if showSource {
+                rail { SourceRail(model: model) } foot: { OutputRail(model: model) }
+            }
+            VStack(spacing: 10) {
+                Spacer(minLength: 0)
+                Screen(model: model, context: context)
+                StatusBar(model: model)
+                Spacer(minLength: 0)
+            }
+            .frame(minWidth: 380, minHeight: 420)
+            // Here, not in the style rail, so the Style menu's Save Style works with the rail hidden.
+            .modifier(SaveStylePrompt(model: model))
+            if showStyle {
+                rail { StyleRail(model: model) } foot: { FineAdjustmentsKey(model: model) }
+            }
         }
+        .padding(.horizontal, 26)
+        .padding(.bottom, 18)
+        // Clear of the window's buttons, which sit on the panel.
+        .padding(.top, 34)
+        .overlay(alignment: .topLeading) {
+            Text("Life × Physarum")
+                .font(PanelTheme.font(14))
+                .tracking(1)
+                .foregroundStyle(PanelTheme.ink)
+                .padding(.leading, 84) // past the window's buttons
+                .padding(.top, 8)
+                .allowsHitTesting(false)
+                .accessibilityHidden(true) // the window's title says it
+        }
+        .ignoresSafeArea()
+        .background(PanelBackground())
+        .preferredColorScheme(.dark)
+        .tint(PanelTheme.amber)
         .navigationTitle("Life × Physarum")
-        .navigationSubtitle(subtitle)
-        .toolbar { toolbar }
         .alert(item: $model.notice) { notice in
             Alert(title: Text(notice.title), message: Text(notice.message))
         }
-        .focusedSceneValue(\.showInspector, $showInspector)
-        .focusedSceneValue(\.showSidebar, Binding(get: { columns != .detailOnly },
-                                                   set: { columns = $0 ? .all : .detailOnly }))
+        .focusedSceneValue(\.showInspector, $showStyle)
+        .focusedSceneValue(\.showSidebar, $showSource)
         #if DEBUG
         .task { DebugSnapshot.runIfRequested(model) }
         #endif
     }
 
-    private var subtitle: String {
-        let state = model.isRecording ? "Recording" : model.settings.playing ? "Running" : "Paused"
-        if model.isStartingAudio { return "Starting Audio…" }
-        if model.source == .camera { return "\(state) · \(model.activeCamera?.name ?? "Camera")" }
-        if model.source == .audio { return "\(state) · \(model.activeAudioInput?.name ?? "Audio")" }
-        let tool = model.tool.pattern.map { "\($0.name) \(model.quarterTurns * 90)°" } ?? "Paint Cells"
-        return "\(state) · \(tool)"
-    }
-
-    private var playHelp: String {
-        let playing = model.settings.playing
-        switch model.source {
-        case .life: return playing ? "Pause Life (Space)" : "Run Life (Space)"
-        case .camera: return playing ? "Stop releasing actors from the camera (Space)" : "Release actors from the camera (Space)"
-        case .audio: return playing ? "Stop releasing actors from sound (Space)" : "Release actors from sound (Space)"
-        }
-    }
-
-    @ToolbarContentBuilder
-    private var toolbar: some ToolbarContent {
-        ToolbarItemGroup(placement: .navigation) {
-            Button(model.settings.playing ? "Pause" : "Play",
-                   systemImage: model.settings.playing ? "pause.fill" : "play.fill",
-                   action: model.togglePlaying)
-                .help(playHelp)
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Menu {
-                Button("Clear Actors", action: model.clearActors)
-                Button("Clear Trail", action: model.clearTrail)
-            } label: {
-                Label("Clear", systemImage: "trash")
-            } primaryAction: {
-                model.clearActorsAndTrail()
+    /// A rail's content scrolls when the window is too short for it; its foot stays in view.
+    private func rail(@ViewBuilder content: () -> some View, @ViewBuilder foot: () -> some View) -> some View {
+        VStack(spacing: 10) {
+            ScrollView {
+                content().padding(4) // room for the dials' frames
             }
-            .help("Clear the actors and the trail (⇧X). The arrow clears each on its own")
+            .scrollIndicators(.hidden)
+            .scrollBounceBehavior(.basedOnSize)
+            foot().padding(.horizontal, 4)
         }
-        ToolbarItem(placement: .primaryAction) {
-            Button("Snapshot", systemImage: "camera") {
-                Task { await model.exportImagesWithPanel() }
-            }
-            .help("Save the picture as images (⇧⌘E)")
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button {
-                Task { await model.toggleRecordingWithPanel() }
-            } label: {
-                Label(model.isRecording ? "Stop Recording" : "Record Movie",
-                      systemImage: model.isRecording ? "stop.circle.fill" : "record.circle")
-            }
-            .tint(model.isRecording ? .red : nil)
-            .disabled(model.renderProgress != nil)
-            .help(model.isRecording ? "Stop and save the movie (⇧⌘R)" : "Record the mix to an MP4 movie (⇧⌘R)")
-        }
-        ToolbarItem(placement: .primaryAction) {
-            Button("Style Panel", systemImage: "sidebar.trailing") { showInspector.toggle() }
-                .help(showInspector ? "Hide the Style panel (⌥⌘I)" : "Show the Style panel (⌥⌘I)")
-        }
+        .frame(width: PanelTheme.railWidth + 8)
     }
 }
 
 extension FocusedValues {
     @Entry var showInspector: Binding<Bool>?
-    /// The built-in SidebarCommands mislabels its item for this split view, so the View menu uses this.
     @Entry var showSidebar: Binding<Bool>?
 }

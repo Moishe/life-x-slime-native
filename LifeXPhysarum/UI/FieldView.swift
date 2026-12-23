@@ -21,8 +21,8 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
     // While dragging in paint mode: the state being painted and the last cell visited.
     private var paintState: Bool?
     private var lastDragCell: Cell?
-    // Shown around the square field when the view isn't square.
-    private var background = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
+    /// Shown around the field when the view isn't square, and where a turned field leaves the corners.
+    private let background = MTLClearColor(red: 0, green: 0, blue: 0, alpha: 1)
 
     init(model: SimulationModel, context: MetalContext) {
         self.model = model
@@ -36,7 +36,6 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
         setAccessibilityLabel("Simulation field")
-        updateBackground()
     }
 
     @available(*, unavailable)
@@ -64,18 +63,6 @@ final class FieldMTKView: MTKView, MTKViewDelegate {
         model.encodeDisplay(into: commandBuffer, target: drawable.texture, viewport: viewport, background: background)
         commandBuffer.present(drawable)
         commandBuffer.commit()
-    }
-
-    override func viewDidChangeEffectiveAppearance() {
-        super.viewDidChangeEffectiveAppearance()
-        updateBackground()
-    }
-
-    private func updateBackground() {
-        effectiveAppearance.performAsCurrentDrawingAppearance {
-            let color = NSColor.underPageBackgroundColor.usingColorSpace(.sRGB) ?? .black
-            background = MTLClearColor(red: color.redComponent, green: color.greenComponent, blue: color.blueComponent, alpha: 1)
-        }
     }
 
     // MARK: Mouse

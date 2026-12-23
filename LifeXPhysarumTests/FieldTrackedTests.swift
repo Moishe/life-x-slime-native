@@ -83,8 +83,8 @@ struct FieldTrackedTests {
         #expect(!made.fired)
     }
 
-    /// The Source panel's views make many sliders; dragging one must not redraw the views that hold them.
-    @Test func theSourcePanelDoesNotObserveSliderFields() throws {
+    /// The source popovers make many sliders; dragging one must not redraw the views that hold them.
+    @Test func theSourceAdjustmentsDoNotObserveSliderFields() throws {
         let model = try #require(SimulationModel())
         model.audioSettings.style = .radial // shows every audio row
         let open = Binding.constant(true)
@@ -102,19 +102,28 @@ struct FieldTrackedTests {
         #expect(!made.fired)
     }
 
-    /// Whichever tab the Style panel shows, dragging one of its sliders must not redraw the tab.
-    @Test func theStylePanelDoesNotObserveSliderFields() throws {
+    /// Turning a knob must not redraw the rail it is on, nor a slider the popover it is in.
+    @Test func thePanelDoesNotObserveItsKnobs() throws {
         let model = try #require(SimulationModel())
-        let open = Binding.constant(true)
         let made = Probe {
-            _ = WorldTab(model: model, worldOpen: open, fadeOpen: open).body
-            _ = ColonyTab(model: model, sensingOpen: open, movementOpen: open, depositOpen: open, lifecycleOpen: open).body
-            _ = LookTab(model: model, layersOpen: open, paletteOpen: open, reliefOpen: open).body
+            _ = StyleRail(model: model).body
+            _ = ColonyKnobs(model: model).body
+            _ = PictureKnobs(model: model).body
+            _ = FineAdjustments(model: model).body
+            _ = SourceRail(model: model).body
+            _ = LifeControls(model: model).body
+            _ = CameraControls(model: model).body
+            _ = AudioControls(model: model).body
         }
         model.params.lookDistance = 21
-        model.params.fadeDecrement = 0.02
+        model.params.persistence = 0.3
+        model.params.speed = 2
         model.settings.relief = 0.5
         model.settings.colorCount = 5
+        model.settings.actorsPerBirth = 9
+        model.settings.lifeHz = 3
+        model.audioSettings.gainDB = 3
+        model.cameraSettings.motionThreshold = 0.2
         #expect(!made.fired)
     }
 

@@ -1,55 +1,6 @@
 import SwiftUI
 
-/// The left panel: which source releases actors, and that source's controls.
-struct SourcePanel: View {
-    let model: SimulationModel
-
-    @AppStorage("section.board") private var boardOpen = true
-    @AppStorage("section.grid") private var gridOpen = true
-    @AppStorage("section.camera") private var cameraOpen = true
-    @AppStorage("section.audio") private var audioOpen = true
-    @AppStorage("section.bridge") private var releasingOpen = true
-
-    var body: some View {
-        VStack(spacing: 0) {
-            SourcePicker(model: model)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-            switch model.source {
-            case .life:
-                // The controls sit above the patterns, so the long pattern list does not bury them.
-                VSplitView {
-                    LifeSourceControls(model: model, boardOpen: $boardOpen, releasingOpen: $releasingOpen)
-                        .frame(minHeight: 120, idealHeight: 340)
-                    PatternSidebar(model: model)
-                        .frame(minHeight: 120)
-                }
-            case .camera:
-                CameraSourceControls(model: model, cameraOpen: $cameraOpen, gridOpen: $gridOpen, releasingOpen: $releasingOpen)
-            case .audio:
-                AudioSourceControls(model: model, audioOpen: $audioOpen, gridOpen: $gridOpen, releasingOpen: $releasingOpen)
-            }
-        }
-    }
-}
-
-/// Chooses the source. Its own view, so choosing redraws it and the panel's content, not the window.
-private struct SourcePicker: View {
-    let model: SimulationModel
-
-    var body: some View {
-        Picker("Seed From", selection: Binding(get: { model.source }, set: { source in Task { await model.setSource(source) } })) {
-            Label("Life", systemImage: "circle.grid.3x3.fill").accessibilityLabel("Life").tag(SeedSource.life)
-            Label("Camera", systemImage: "web.camera").accessibilityLabel("Camera").tag(SeedSource.camera)
-            Label("Audio", systemImage: "waveform").accessibilityLabel("Audio").tag(SeedSource.audio)
-        }
-        .pickerStyle(.segmented)
-        .labelStyle(.titleAndIcon)
-        .labelsHidden()
-        .disabled(model.isStartingSource)
-        .help("Release actors from Life’s births, from motion in front of the camera, or from sound (⌥⌘1 / ⌥⌘2 / ⌥⌘3)")
-    }
-}
+// Each source's full settings, shown in the Source Adjustments popover.
 
 /// Life's own controls: the board, and how it releases actors.
 struct LifeSourceControls: View {
@@ -106,7 +57,7 @@ struct CameraSourceControls: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                .help("Vivid: the scene’s hues at full strength, which actors tell apart easily. True: the camera’s own colors, more faithful but muddier. Palette: the nearest color in Look’s palette")
+                .help("Vivid: the scene’s hues at full strength, which actors tell apart easily. True: the camera’s own colors, more faithful but muddier. Palette: the nearest color in the palette")
                 Toggle("Mirror", isOn: $model.cameraSettings.mirrored)
                     .help("Flip the image left to right, so the field moves like a mirror")
                 TitledAbove("Spawn From") {
@@ -176,7 +127,7 @@ struct AudioSourceControls: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                .help("Picks colors from Look’s palette, at 12 colors. Pitch: each note of the scale, C to B, has its own color in any octave (the traces take the loudest note’s). Loudness: quiet takes the palette’s first colors, loud its last")
+                .help("Picks colors from the palette, at 12 colors. Pitch: each note of the scale, C to B, has its own color in any octave (the traces take the loudest note’s). Loudness: quiet takes the palette’s first colors, loud its last")
                 Toggle("Auto Gain", isOn: $model.audioSettings.autoGain)
                     .help("Scale the sound so its recent peak fills the field, whatever the input’s level")
                 ParameterSlider(title: "Gain", value: $model.audioSettings.gainDB, range: -20...40, step: 0.5,

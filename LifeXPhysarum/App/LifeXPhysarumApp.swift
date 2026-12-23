@@ -25,6 +25,7 @@ struct LifeXPhysarumApp: App {
                 }
             }
         }
+        .windowStyle(.hiddenTitleBar)
         .windowResizability(.contentMinSize)
         .commands {
             AppCommands(model: model)
@@ -47,7 +48,7 @@ struct LifeXPhysarumApp: App {
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
-    /// SwiftUI ignores defaultSize for this split-view window and opens it at about
+    /// SwiftUI ignores defaultSize for this window and opens it at about
     /// 1100×600, so size it on first launch. Later launches restore the saved frame.
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard UserDefaults.standard.string(forKey: "NSWindow Frame main") == nil else { return }
