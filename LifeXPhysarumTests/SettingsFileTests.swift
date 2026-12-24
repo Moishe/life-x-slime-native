@@ -19,22 +19,22 @@ import Testing
         #expect(Set(settings.keys) == ["lifeHz", "randomDensity", "actorsPerBirth", "spawnMode", "palette", "colorCount",
                                         "lifeOpacity", "physarumOpacity", "poolSize", "lifeSize",
                                         "relief", "reliefHeight", "lightAngle", "lightElevation", "heightGain", "heightDecay"])
-        #expect(settings["relief"] as? Double == 0 && settings["reliefHeight"] as? Double == 8)
-        #expect(settings["palette"] as? String == "rainbow" && settings["colorCount"] as? Int == 8)
+        #expect(settings["relief"] as? Double == 0.86 && settings["reliefHeight"] as? Double == 8)
+        #expect(settings["palette"] as? String == "nord" && settings["colorCount"] as? Int == 12)
         #expect(settings["spawnMode"] as? String == "trickle")
         let physarum = json["physarum"] as! [String: Any]
         #expect(physarum.count == 27)
         #expect(physarum["minValue"] as? Double == 0 && physarum["crowdingLimit"] as? Int == 0)
         #expect(physarum["spawnWithSeedColor"] as? Bool == false)
-        #expect(physarum["lookRadians"] as? Double == 1.31)
-        #expect(physarum["wrapBounds"] as? Bool == true)
+        #expect(physarum["lookRadians"] as? Double == 0.73)
+        #expect(physarum["wrapBounds"] as? Bool == false)
     }
 
     @Test func writesNumbersTheWayTheWebVersionDoes() throws {
         let text = String(decoding: try SettingsFile.serialize(AppSettings(), PhysarumParams()), as: UTF8.self)
-        #expect(text.contains("\"intensity\" : 0.37"))
+        #expect(text.contains("\"intensity\" : 0.91"))
         #expect(text.contains("\"physarumOpacity\" : 1"))
-        #expect(text.contains("\"spawnProbability\" : 0.0134"))
+        #expect(text.contains("\"spawnProbability\" : 0.0054"))
     }
 
     @Test func roundTripsEverythingThatWasSaved() throws {
@@ -152,7 +152,32 @@ import Testing
         let loaded = try SettingsFile.parse(Data(web.utf8), poolSizes: poolSizes)
         #expect(loaded.warnings.isEmpty)
         #expect(loaded.settingKeys.count == 8 && loaded.physarumKeys.count == 23)
-        #expect(loaded.applied(to: PhysarumParams()) == PhysarumParams())
+        var expected = PhysarumParams()
+        expected.lookSlices = 6
+        expected.lookRadians = 1.31
+        expected.lookDistance = 17
+        expected.directionRandomization = 0.35
+        expected.directionMomentum = 0.25
+        expected.minSpeed = 1.13
+        expected.maxSpeed = 2.81
+        expected.intensity = 0.37
+        expected.life = 20000
+        expected.alwaysSpawnFromParent = 1
+        expected.spawnRandomOffset = 1
+        expected.spawnProbability = 0.0134
+        expected.directionVariance = 1.65
+        expected.speedVariance = 0.1
+        expected.lockToHsvAngles = 0
+        expected.hsvAngleOffset = 1
+        expected.hsvSaturationMultiplier = 1
+        expected.hsvValueMultiplier = 1
+        expected.fadeDecrement = 0.001
+        expected.blurMultiplier = 10.6
+        expected.blurInterval = 1
+        expected.fadeInterval = 1
+        expected.wrapBounds = true
+        expected.rngSeed = 1
+        #expect(loaded.applied(to: PhysarumParams()) == expected)
     }
 
     @Test func fadesOnTheBlurIntervalWhenAFileHasNoFadeInterval() throws {
@@ -257,7 +282,7 @@ import Testing
 
     @Test func reliefSettingsFromAFileReachTheRenderer() throws {
         let model = try #require(SimulationModel())
-        #expect(model.compositor.relief == ReliefSettings(relief: 0, reliefHeight: 8, lightAngle: 0.8, lightElevation: 0.7))
+        #expect(model.compositor.relief == ReliefSettings(relief: 0.86, reliefHeight: 8, lightAngle: 0.8, lightElevation: 0.7))
         let file = Data(#"{"version": 1, "settings": {"relief": 0.6, "lightAngle": 2.5}, "physarum": {}}"#.utf8)
         model.loadSettings(from: file, name: "relief")
         #expect(model.notice == nil)

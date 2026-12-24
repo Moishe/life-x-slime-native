@@ -149,7 +149,7 @@ import Testing
         model.settings.relief = 0.4
         #expect(model.isStyleEdited)
         model.revertStyle()
-        #expect(model.settings.relief == 0)
+        #expect(model.settings.relief == AppSettings().relief)
 
         // The source's settings are not the style's.
         model.settings.lifeHz = 2

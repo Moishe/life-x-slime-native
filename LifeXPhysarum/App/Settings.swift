@@ -17,15 +17,15 @@ struct AppSettings: Equatable {
     var actorsPerBirth = 129
     var spawnMode: SpawnMode = .trickle
     /// A palette name from `palettes`, as in settings files.
-    var palette = "rainbow"
+    var palette = "nord"
     /// How many of the palette's colors organisms wear (1...maxColors).
-    var colorCount = 8
-    var lifeOpacity = 0.05
+    var colorCount = 12
+    var lifeOpacity = 0.2
     var physarumOpacity = 1.0
     var poolSize = defaultPoolSize
     var lifeSize = 64
     /// Relief shading of the Physarum layer from the pile height field.
-    var relief = 0.0
+    var relief = 0.86
     var reliefHeight = 8.0
     var lightAngle = 0.8
     var lightElevation = 0.7
@@ -42,37 +42,37 @@ let defaultPoolSize = 1 << 20
 /// Live-editable Physarum parameters. Names match the web version's settings
 /// files (camelCase versions of Particles' names).
 struct PhysarumParams: Equatable, Codable {
-    var lookSlices = 6
-    var lookRadians = 1.31
-    var lookDistance = 17.0
-    var directionRandomization = 0.35
-    var directionMomentum = 0.25
-    var minSpeed = 1.13
-    var maxSpeed = 2.81
-    var intensity = 0.37
+    var lookSlices = 5
+    var lookRadians = 0.73
+    var lookDistance = 24.0
+    var directionRandomization = 0.77
+    var directionMomentum = 0.22
+    var minSpeed = 1.2
+    var maxSpeed = 3.2
+    var intensity = 0.91
     /// Floor on an actor's color brightness after each step's blend (0 = off).
     var minValue = 0.0
-    var life = 20000
-    var alwaysSpawnFromParent = 1
+    var life = 712
+    var alwaysSpawnFromParent = -1
     var spawnRandomOffset = 1.0
-    var spawnProbability = 0.0134
+    var spawnProbability = 0.0054
     /// Children and parent respawns start in the parent's seed color, not its trail-blended one.
     var spawnWithSeedColor = false
-    var directionVariance = 1.65
-    var speedVariance = 0.1
+    var directionVariance = 0.12
+    var speedVariance = 0.13
     /// Actors past this many on one pixel in a step don't reproduce (0 = off).
     var crowdingLimit = 0
     var lockToHsvAngles = 0
-    var hsvAngleOffset = 1.0
-    var hsvSaturationMultiplier = 1.0
-    var hsvValueMultiplier = 1.0
-    var fadeDecrement = 0.001
-    var blurMultiplier = 10.6
-    var blurInterval = 1
+    var hsvAngleOffset = 0.09
+    var hsvSaturationMultiplier = 0.41
+    var hsvValueMultiplier = 1.48
+    var fadeDecrement = 0.0029
+    var blurMultiplier = 0.0
+    var blurInterval = 10
     /// Fade the trail every this many steps, independently of blurring. Not in
     /// the web version, which fades only on blur steps.
-    var fadeInterval = 1
-    var wrapBounds = true
+    var fadeInterval = 36
+    var wrapBounds = false
     var rngSeed = 1
 }
 

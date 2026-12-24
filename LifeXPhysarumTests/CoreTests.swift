@@ -183,8 +183,8 @@ private extension Double {
         #expect(s.lookSlices == 3 && s.lockToHsvAngles == 6)
         #expect(s.alwaysSpawnFromParent == -1)
         #expect(s.wrapBounds == 0)
-        #expect(s.life == 20000)
-        #expect(s.lookRadians == Float(1.31))
+        #expect(s.life == 712)
+        #expect(s.lookRadians == Float(0.73))
         #expect([s.step, s.poolSize, s.maxChildren, s.spawnCount] == [77, 256, 32, 5])
     }
 
@@ -203,11 +203,11 @@ private extension Double {
         let s = AppSettings()
         #expect(!s.playing)
         #expect(s.lifeHz == 7.5 && s.randomDensity == 0.2 && s.actorsPerBirth == 129)
-        #expect(s.spawnMode == .trickle && s.lifeOpacity == 0.05 && s.physarumOpacity == 1)
+        #expect(s.spawnMode == .trickle && s.lifeOpacity == 0.2 && s.physarumOpacity == 1)
         #expect(s.poolSize == 1_048_576 && s.lifeSize == 64)
-        #expect(s.palette == "rainbow" && s.colorCount == 8)
+        #expect(s.palette == "nord" && s.colorCount == 12 && s.relief == 0.86)
         let p = PhysarumParams()
-        #expect(p.minValue == 0 && p.crowdingLimit == 0 && !p.spawnWithSeedColor && p.fadeInterval == 1)
+        #expect(p.minValue == 0 && p.crowdingLimit == 0 && !p.spawnWithSeedColor && p.fadeInterval == 36)
     }
 }
 
