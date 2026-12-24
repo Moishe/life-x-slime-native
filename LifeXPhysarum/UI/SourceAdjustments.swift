@@ -112,7 +112,7 @@ struct AudioSourceControls: View {
                 LabeledContent("Level") {
                     AudioLevelMeter(model: model)
                 }
-                .help("The input’s peak level, before gain. If it stays empty while sound plays, check the input, and in System Settings → Privacy & Security, that Life × Physarum may use the microphone or record system audio")
+                .help("The input’s peak level, before gain. If it stays empty while sound plays, check the input, and in System Settings → Privacy & Security, that Physarum Machine may use the microphone or record system audio")
                 Picker("Style", selection: $model.audioSettings.style) {
                     Text("Waveform").tag(AudioStyle.waveform)
                     Text("Ring").tag(AudioStyle.ring)

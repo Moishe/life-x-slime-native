@@ -11,7 +11,7 @@ struct LifeXPhysarumApp: App {
     }()
 
     var body: some Scene {
-        Window("Life × Physarum", id: "main") {
+        Window("Physarum Machine", id: "main") {
             Group {
                 if let model, let context = MetalContext.shared {
                     ContentView(model: model, context: context)
@@ -21,7 +21,7 @@ struct LifeXPhysarumApp: App {
                     ContentUnavailableView(
                         "Metal Isn’t Available",
                         systemImage: "exclamationmark.triangle",
-                        description: Text("Life × Physarum needs a Mac with a Metal GPU."))
+                        description: Text("Physarum Machine needs a Mac with a Metal GPU."))
                 }
             }
         }
@@ -31,7 +31,7 @@ struct LifeXPhysarumApp: App {
             AppCommands(model: model)
         }
 
-        Window("Life × Physarum Help", id: "help") {
+        Window("Physarum Machine Help", id: "help") {
             HelpView()
         }
         .defaultSize(width: 560, height: 640)

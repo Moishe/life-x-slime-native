@@ -1,8 +1,8 @@
-# Life × Physarum privacy policy
+# Physarum Machine privacy policy
 
 Effective December 23, 2026
 
-**Life × Physarum collects no data.** It has no accounts, ads, analytics or tracking, and it
+**Physarum Machine collects no data.** It has no accounts, ads, analytics or tracking, and it
 never connects to the internet. Everything it does happens on your Mac.
 
 ## Camera

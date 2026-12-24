@@ -12,7 +12,7 @@ enum SettingsFile {
         var errorDescription: String? {
             switch self {
             case .notASettingsFile:
-                "This file is not a Life x Physarum settings file."
+                "This file is not a Physarum Machine settings file."
             case .unsupportedVersion(let found):
                 "This settings file is version \(found); this app reads version \(SettingsFile.version)."
             }

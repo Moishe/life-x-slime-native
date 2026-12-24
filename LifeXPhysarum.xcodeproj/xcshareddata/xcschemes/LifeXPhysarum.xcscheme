@@ -15,7 +15,7 @@
             <BuildableReference
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "A10000000000000000000010"
-               BuildableName = "LifeXPhysarum.app"
+               BuildableName = "Physarum Machine.app"
                BlueprintName = "LifeXPhysarum"
                ReferencedContainer = "container:LifeXPhysarum.xcodeproj">
             </BuildableReference>
@@ -56,7 +56,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000010"
-            BuildableName = "LifeXPhysarum.app"
+            BuildableName = "Physarum Machine.app"
             BlueprintName = "LifeXPhysarum"
             ReferencedContainer = "container:LifeXPhysarum.xcodeproj">
          </BuildableReference>
@@ -73,7 +73,7 @@
          <BuildableReference
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "A10000000000000000000010"
-            BuildableName = "LifeXPhysarum.app"
+            BuildableName = "Physarum Machine.app"
             BlueprintName = "LifeXPhysarum"
             ReferencedContainer = "container:LifeXPhysarum.xcodeproj">
          </BuildableReference>

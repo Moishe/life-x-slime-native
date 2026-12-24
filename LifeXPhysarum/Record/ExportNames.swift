@@ -12,7 +12,7 @@ enum SnapshotPart: String, CaseIterable {
 
 /// The base name for one export; parts are saved as "<base>-<part>.png".
 func snapshotBaseName(_ date: Date) -> String {
-    "life-x-physarum-\(exportTimestamp(date))"
+    "physarum-machine-\(exportTimestamp(date))"
 }
 
 func snapshotFilename(base: String, part: SnapshotPart) -> String {
@@ -20,7 +20,7 @@ func snapshotFilename(base: String, part: SnapshotPart) -> String {
 }
 
 func movieFilename(_ date: Date) -> String {
-    "life-x-physarum-\(exportTimestamp(date)).mp4"
+    "physarum-machine-\(exportTimestamp(date)).mp4"
 }
 
 nonisolated let movieFPS = 30

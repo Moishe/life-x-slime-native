@@ -31,7 +31,7 @@ struct ContentView: View {
         // Clear of the window's buttons, which sit on the panel.
         .padding(.top, 34)
         .overlay(alignment: .topLeading) {
-            Text("Life × Physarum")
+            Text("Physarum Machine")
                 .font(PanelTheme.font(14))
                 .tracking(1)
                 .foregroundStyle(PanelTheme.ink)
@@ -44,7 +44,7 @@ struct ContentView: View {
         .background(PanelBackground())
         .preferredColorScheme(.dark)
         .tint(PanelTheme.amber)
-        .navigationTitle("Life × Physarum")
+        .navigationTitle("Physarum Machine")
         .alert(item: $model.notice) { notice in
             Alert(title: Text(notice.title), message: Text(notice.message))
         }

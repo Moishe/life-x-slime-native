@@ -19,7 +19,7 @@ struct AppCommands: Commands {
         }
         CommandGroup(replacing: .help) {
             // ⌘? is the system's Help search, which finds this item.
-            Button("Life × Physarum Help") { openWindow(id: "help") }
+            Button("Physarum Machine Help") { openWindow(id: "help") }
             Divider()
             Link("Privacy Policy", destination: AppLinks.privacyPolicy)
             Link("Support", destination: AppLinks.support)

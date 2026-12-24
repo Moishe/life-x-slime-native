@@ -47,11 +47,11 @@ nonisolated final class AudioCapture: @unchecked Sendable {
 
         var errorDescription: String? {
             switch self {
-            case .denied: "Life × Physarum isn’t allowed to use the microphone. You can allow it in System Settings → Privacy & Security → Microphone."
+            case .denied: "Physarum Machine isn’t allowed to use the microphone. You can allow it in System Settings → Privacy & Security → Microphone."
             case .noInput: "No audio input is connected."
             case .gone(let name): "“\(name)” isn’t available. If it’s an app, play something in it first."
             case .cantUse(let name, let status): "“\(name)” couldn’t be started (error \(status))."
-            case .unsupportedFormat(let name): "“\(name)” sends audio in a format Life × Physarum can’t read."
+            case .unsupportedFormat(let name): "“\(name)” sends audio in a format Physarum Machine can’t read."
             }
         }
     }
@@ -246,7 +246,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         } else {
             description = CATapDescription(stereoGlobalTapButExcludeProcesses: [])
         }
-        description.name = "Life × Physarum"
+        description.name = "Physarum Machine"
         description.isPrivate = true
         description.muteBehavior = .unmuted
         var status = AudioHardwareCreateProcessTap(description, &tapID)
@@ -255,7 +255,7 @@ nonisolated final class AudioCapture: @unchecked Sendable {
         let outputUID = Self.readID(AudioObjectID(kAudioObjectSystemObject), kAudioHardwarePropertyDefaultSystemOutputDevice)
             .flatMap { Self.readString($0, kAudioDevicePropertyDeviceUID) }
         var aggregate: [String: Any] = [
-            kAudioAggregateDeviceNameKey: "Life × Physarum Tap",
+            kAudioAggregateDeviceNameKey: "Physarum Machine Tap",
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
             kAudioAggregateDeviceIsPrivateKey: true,
             kAudioAggregateDeviceIsStackedKey: false,

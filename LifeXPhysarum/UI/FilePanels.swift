@@ -34,7 +34,7 @@ enum FilePanels {
 
 extension SimulationModel {
     func saveSettingsWithPanel() async {
-        guard let url = await FilePanels.save(title: "Save Settings", name: "life-x-physarum-settings.json", types: [.json]) else { return }
+        guard let url = await FilePanels.save(title: "Save Settings", name: "physarum-machine-settings.json", types: [.json]) else { return }
         do {
             try settingsFileData().write(to: url, options: .atomic)
             markSaved(url)

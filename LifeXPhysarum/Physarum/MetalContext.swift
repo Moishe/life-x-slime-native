@@ -17,7 +17,7 @@ final class MetalContext {
         self.device = device
         self.queue = queue
         self.library = library
-        queue.label = "Life × Physarum"
+        queue.label = "Physarum Machine"
     }
 
     func function(_ name: String) -> MTLFunction {

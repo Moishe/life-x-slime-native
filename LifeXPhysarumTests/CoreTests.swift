@@ -376,13 +376,13 @@ private extension Double {
 
     @Test func namesSnapshotsWithASharedLocalTimestamp() {
         let base = snapshotBaseName(when)
-        #expect(base == "life-x-physarum-2026-10-03-07-05-09")
+        #expect(base == "physarum-machine-2026-10-03-07-05-09")
         #expect(SnapshotPart.allCases.map { snapshotFilename(base: base, part: $0) } == [
-            "life-x-physarum-2026-10-03-07-05-09-life.png",
-            "life-x-physarum-2026-10-03-07-05-09-physarum.png",
-            "life-x-physarum-2026-10-03-07-05-09-mix.png",
+            "physarum-machine-2026-10-03-07-05-09-life.png",
+            "physarum-machine-2026-10-03-07-05-09-physarum.png",
+            "physarum-machine-2026-10-03-07-05-09-mix.png",
         ])
-        #expect(movieFilename(when) == "life-x-physarum-2026-10-03-07-05-09.mp4")
+        #expect(movieFilename(when) == "physarum-machine-2026-10-03-07-05-09.mp4")
     }
 
     @Test func recordingStatusShowsMovieTimeAndFrames() {

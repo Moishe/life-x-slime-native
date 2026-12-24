@@ -54,7 +54,7 @@ struct LevelDial: View {
                 .offset(y: 17)
         }
         .modifier(DialFace())
-        .help("The input’s peak level, before gain. If it stays at rest while sound plays, check the input, and in System Settings → Privacy & Security, that Life × Physarum may use the microphone or record system audio")
+        .help("The input’s peak level, before gain. If it stays at rest while sound plays, check the input, and in System Settings → Privacy & Security, that Physarum Machine may use the microphone or record system audio")
         .accessibilityElement()
         .accessibilityLabel("Input level")
         .accessibilityValue(Text(level, format: .percent.precision(.fractionLength(0))))

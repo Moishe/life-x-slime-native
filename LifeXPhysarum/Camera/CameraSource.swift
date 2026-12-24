@@ -15,7 +15,7 @@ nonisolated final class CameraSource: NSObject, AVCaptureVideoDataOutputSampleBu
 
         var errorDescription: String? {
             switch self {
-            case .denied: "Life × Physarum isn’t allowed to use the camera. You can allow it in System Settings → Privacy & Security → Camera."
+            case .denied: "Physarum Machine isn’t allowed to use the camera. You can allow it in System Settings → Privacy & Security → Camera."
             case .noCamera: "No camera is connected."
             case .cantUse(let name): "“\(name)” couldn’t be started. It may be in use by another app."
             }

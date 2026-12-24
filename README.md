@@ -1,4 +1,4 @@
-# Life × Physarum (native)
+# Physarum Machine (native)
 
 A native macOS port of [`life-x-slime`](../life-x-slime): a Conway's Life board whose
 organisms seed an HSV-affinity Physarum (slime mold) simulation. SwiftUI interface,
@@ -16,7 +16,7 @@ From the command line:
 ```sh
 xcodebuild -project LifeXPhysarum.xcodeproj -scheme LifeXPhysarum -derivedDataPath build/DerivedData test
 xcodebuild -project LifeXPhysarum.xcodeproj -scheme LifeXPhysarum -configuration Release -derivedDataPath build/DerivedData build
-open build/DerivedData/Build/Products/Release/LifeXPhysarum.app
+open build/DerivedData/Build/Products/Release/Physarum\ Machine.app
 ```
 
 The project uses Xcode 26 synchronized folders: new files under `LifeXPhysarum/` or
@@ -124,7 +124,7 @@ app opens paused, with an R-pentomino in the middle of the Life board. Press Run
 | Show or hide the screen graticule | ⌥⌘G |
 
 Settings files are the web version's JSON format, so presets move between the two. The
-app also remembers your settings between sessions. Help → Life × Physarum Help has a summary
+app also remembers your settings between sessions. Help → Physarum Machine Help has a summary
 and the shortcuts. Space and R also work in the pattern list, right after choosing a pattern.
 Export Images writes the Life layer, the trail and the mix as 2048×2048 PNGs into a new
 folder. Movies are 2048×2048 H.264 at 30 fps (one frame per Physarum step), written
